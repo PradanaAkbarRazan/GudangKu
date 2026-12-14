@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import Sidebar from "@/components/Sidebar";
+import AkunControls from "@/components/AkunControls";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -58,7 +59,12 @@ export default function RootLayout({
             tabIndex={-1}
             className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"
           >
-            <div className="mx-auto max-w-7xl">{children}</div>
+            <div className="mx-auto max-w-7xl">
+              <Suspense fallback={<div className="mb-4 h-5" aria-hidden="true" />}>
+                <div className="mb-4 flex justify-end"><AkunControls /></div>
+              </Suspense>
+              {children}
+            </div>
           </main>
         </div>
       </body>

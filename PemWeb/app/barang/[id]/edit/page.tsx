@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ambilBarang } from "@/lib/data";
 import FormEditBarang from "@/components/FormEditBarang";
+import { sesiWajib } from "@/lib/dal";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -13,7 +14,8 @@ type Props = {
 async function KontenEdit({ id }: { id: string }) {
   await connection();
 
-  const barang = await ambilBarang(id);
+  const pengguna = await sesiWajib();
+  const barang = await ambilBarang(id, pengguna);
 
   if (!barang) {
     notFound();

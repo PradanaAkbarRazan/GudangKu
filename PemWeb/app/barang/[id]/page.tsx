@@ -8,6 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import StatusBadge from "@/components/StatusBadge";
 import TombolHapusBarang from "@/components/TombolHapusBarang";
 import { ambilBarang } from "@/lib/data";
+import { sesiWajib } from "@/lib/dal";
 
 export const metadata: Metadata = {
   title: "Detail Barang",
@@ -29,7 +30,8 @@ async function KontenDetailBarang({ params }: DetailBarangProps) {
   await connection();
 
   const { id } = await params;
-  const product = await ambilBarang(id);
+  const pengguna = await sesiWajib();
+  const product = await ambilBarang(id, pengguna);
 
   if (!product) {
     notFound();

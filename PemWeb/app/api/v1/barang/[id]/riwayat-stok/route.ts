@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { bacaId, problem } from "@/lib/api/problem";
+import { ambilSesi } from "@/lib/dal";
+import { cariProdukMilik } from "@/lib/layanan/produk";
 
 type KonteksRoute = {
   params: Promise<{ id: string }>;
@@ -16,6 +18,11 @@ export async function GET(
   request: Request,
   { params }: KonteksRoute
 ) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
+    return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  }
+
   const id = await bacaId(params);
 
   if (!id) {
@@ -37,16 +44,14 @@ export async function GET(
   }
 
   try {
-    const produk = await prisma.produk.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        kodeRute: true,
-        nama: true,
-      },
-    });
+    const produk = await cariProdukMilik(pengguna, id);
+    const produkRingkas = produk && {
+      id: produk.id,
+      kodeRute: produk.kodeRute,
+      nama: produk.nama,
+    };
 
-    if (!produk) {
+    if (!produkRingkas) {
       return problem(404, "Not Found", {
         detail: "Barang tidak ditemukan.",
       });
@@ -70,7 +75,7 @@ export async function GET(
     ]);
 
     return Response.json({
-      produk,
+      produk: produkRingkas,
       data,
       meta: {
         halaman,

@@ -7,7 +7,9 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { bacaSesi } from "@/lib/sesi";
+import { ambilSesi } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
+import { cariProdukMilik, hapusProdukMilik, ubahProdukMilik } from "@/lib/layanan/produk";
 import { skemaBarang } from "@/lib/skema";
 import type { StatusForm } from "@/lib/status-form";
 
@@ -16,11 +18,13 @@ export async function simpanBarang(
   formData: FormData
 ): Promise<StatusForm> {
   // 1. Memastikan pengguna sudah login.
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return {
       pesan: "Silakan masuk terlebih dahulu.",
     };
   }
+  if (!boleh(pengguna, "produk:buat")) return { pesan: "Akses ditolak." };
 
   const mentah = Object.fromEntries(formData);
 
@@ -97,6 +101,7 @@ export async function simpanBarang(
         stokMinimum: hasil.data.minimumStock,
         satuan: hasil.data.unit,
         tersedia: hasil.data.tersedia,
+        pemilikId: pengguna.id,
       },
     });
 
@@ -145,10 +150,14 @@ export async function ubahBarang(
   formData: FormData
 ): Promise<StatusForm> {
   // 1. Memastikan pengguna sudah login.
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return {
       pesan: "Silakan masuk terlebih dahulu.",
     };
+  }
+  if (!boleh(pengguna, "produk:ubah-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    return { pesan: "Akses ditolak." };
   }
 
   const mentah = Object.fromEntries(formData);
@@ -176,19 +185,17 @@ export async function ubahBarang(
 
   try {
     // 4. Memperbarui produk melalui Prisma.
-    await prisma.produk.update({
-      where: {
-        id,
-      },
-      data: {
+    const hasilUbah = await ubahProdukMilik(pengguna, id, {
         nama: hasil.data.name,
         kategori: hasil.data.category,
         stok: hasil.data.stock,
         stokMinimum: hasil.data.minimumStock,
         satuan: hasil.data.unit,
         tersedia: hasil.data.tersedia,
-      },
     });
+    if (hasilUbah.count === 0) {
+      return { pesan: "Barang tidak ditemukan atau Anda tidak memiliki akses.", nilai };
+    }
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Nama atau kode produk sudah digunakan.
@@ -237,17 +244,25 @@ export async function hapusBarang(
     void _sebelumnya;
   void _formData;
   // 1. Memastikan pengguna sudah login.
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return {
       pesan: "Silakan masuk terlebih dahulu.",
     };
   }
+  if (!boleh(pengguna, "produk:hapus-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    return { pesan: "Akses ditolak." };
+  }
 
   try {
-    // 2. Menghapus produk melalui Prisma.
-    await prisma.produk.delete({
-      where: { id },
-    });
+    const produkMilik = await cariProdukMilik(pengguna, id);
+    if (!produkMilik) return { pesan: "Barang tidak ditemukan." };
+    const jumlahRiwayat = await prisma.riwayatStok.count({ where: { produkId: id } });
+    if (jumlahRiwayat > 0) {
+      return { pesan: "Barang tidak dapat dihapus karena masih memiliki riwayat stok." };
+    }
+    const terhapus = await hapusProdukMilik(pengguna, id);
+    if (!terhapus) return { pesan: "Barang tidak ditemukan." };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Produk masih memiliki riwayat stok.

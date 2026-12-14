@@ -6,6 +6,8 @@ import { connection } from "next/server";
 import PageHeader from "@/components/PageHeader";
 import TransactionsClient from "@/components/TransactionsClient";
 import { prisma } from "@/lib/prisma";
+import { sesiWajib } from "@/lib/dal";
+import { cakupanProduk } from "@/lib/otorisasi";
 
 export const metadata: Metadata = {
   title: "Transaksi Stok",
@@ -14,9 +16,11 @@ export const metadata: Metadata = {
 // Seluruh data runtime diproses di dalam Suspense.
 async function KontenTransaksi() {
   await connection();
+  const pengguna = await sesiWajib();
 
   const [produk, riwayat] = await Promise.all([
     prisma.produk.findMany({
+      where: cakupanProduk(pengguna),
       orderBy: {
         nama: "asc",
       },
@@ -31,6 +35,7 @@ async function KontenTransaksi() {
     }),
 
     prisma.riwayatStok.findMany({
+      where: { produk: { is: cakupanProduk(pengguna) } },
       orderBy: {
         dibuatPada: "desc",
       },

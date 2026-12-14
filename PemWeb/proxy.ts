@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 
 export function proxy(request: NextRequest) {
-  // Pemeriksaan awal: apakah cookie sesi tersedia?
-  if (!request.cookies.has("sesi")) {
+  // Pemeriksaan optimistik saja; sesi tetap divalidasi pada DAL dan pintu masuk server.
+  if (!getSessionCookie(request)) {
     return NextResponse.redirect(
       new URL("/masuk", request.url)
     );
@@ -13,5 +14,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/barang/tambah"],
+  matcher: ["/", "/barang/:path*", "/transaksi/:path*", "/admin/:path*"],
 };

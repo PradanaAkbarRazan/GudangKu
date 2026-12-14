@@ -1,45 +1,69 @@
 "use server";
 
 import { z } from "zod";
+import { isAPIError } from "better-auth/api";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
-import { skemaMasuk } from "@/lib/skema";
-import { buatSesi, hapusSesi } from "@/lib/sesi";
+import { auth } from "@/lib/auth";
 import type { StatusForm } from "@/lib/status-form";
+
+const skemaMasuk = z.object({
+  email: z.email("Email atau kata sandi salah."),
+  password: z.string().min(8).max(128),
+});
+
+const skemaDaftar = skemaMasuk.extend({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80),
+});
 
 export async function masuk(
   _sebelumnya: StatusForm,
   formData: FormData
 ): Promise<StatusForm> {
-  const hasil = skemaMasuk.safeParse(
-    Object.fromEntries(formData)
-  );
+  const hasil = skemaMasuk.safeParse(Object.fromEntries(formData));
+  if (!hasil.success) return { pesan: "Email atau kata sandi salah." };
 
+  try {
+    await auth.api.signInEmail({ body: hasil.data, headers: await headers() });
+  } catch (error) {
+    if (isAPIError(error)) return { pesan: "Email atau kata sandi salah." };
+    throw error;
+  }
+
+  redirect("/barang");
+}
+
+export async function daftar(
+  _sebelumnya: StatusForm,
+  formData: FormData
+): Promise<StatusForm> {
+  const hasil = skemaDaftar.safeParse(Object.fromEntries(formData));
   if (!hasil.success) {
-    return {
-      galat: z.flattenError(hasil.error).fieldErrors,
-    };
+    return { pesan: hasil.error.issues[0]?.message ?? "Data pendaftaran tidak valid." };
   }
 
-  const { email, kataSandi } = hasil.data;
-
-  // Memeriksa kredensial akun demo.
-  if (
-    email !== process.env.DEMO_EMAIL ||
-    kataSandi !== process.env.DEMO_KATA_SANDI
-  ) {
-    return {
-      pesan: "Email atau kata sandi salah.",
-    };
+  try {
+    // role tidak diambil dari formulir; Better Auth menetapkan PENGGUNA.
+    await auth.api.signUpEmail({
+      body: {
+        name: hasil.data.name,
+        email: hasil.data.email,
+        password: hasil.data.password,
+      },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (isAPIError(error)) {
+      return { pesan: "Pendaftaran gagal. Gunakan email lain." };
+    }
+    throw error;
   }
 
-  // Membuat session setelah kredensial benar.
-  await buatSesi(email);
-
-  redirect("/barang/tambah");
+  redirect("/barang");
 }
 
 export async function keluar() {
-  await hapusSesi();
-  redirect("/");
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/masuk");
 }

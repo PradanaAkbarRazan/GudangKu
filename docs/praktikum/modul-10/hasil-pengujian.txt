@@ -1,0 +1,120 @@
+GudangKu — Modul 10
+Transcript keluaran perintah verifikasi. Output terminal di bawah disalin dari proses pengujian aktual; sesi HTTP memakai server terisolasi dengan DATABASE_URL=produk_test.
+
+=== npm test — baseline sebelum uji regresi ===
+
+> gudangku@1.0.0 test
+> vitest run
+
+ RUN  v5.0.3 C:/GudangKu
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  23:45:49
+   Duration  2.27s (tests 39%, import 37%, transform 20%, worker 4%, setup 1%)
+
+    Isolate  2 workers spawned · ~392ms startup each (spawn + environment, per file)
+             at least ~392ms faster with isolate: false — reuses workers across files instead of one per file
+
+=== Uji regresi — cakupan pemilik dilepas sementara ===
+
+> gudangku@1.0.0 test
+> vitest run
+
+ RUN  v5.0.3 C:/GudangKu
+
+ ❯ tests/akses-modul-10.test.ts (10 tests | 2 failed) 527ms
+   ❯ DELETE /api/v1/barang/{id} (4)
+     × pengguna lain (IDOR) 45ms
+   ❯ Server Action hapusBarang dipanggil langsung (3)
+     × pengguna lain (IDOR) 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/akses-modul-10.test.ts > DELETE /api/v1/barang/{id} > pengguna lain (IDOR)
+AssertionError: expected 204 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 204
+
+ ❯ tests/akses-modul-10.test.ts:59:39
+     57|   ])("%s", async (_nama, pengguna, status, jumlahSisa) => {
+     58|     sebagai(pengguna);
+     59|     expect((await hapusApi()).status).toBe(status);
+       |                                       ^
+     60|     expect(await sisaProduk()).toBe(jumlahSisa);
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/akses-modul-10.test.ts > Server Action hapusBarang dipanggil langsung > pengguna lain (IDOR)
+AssertionError: expected undefined to be 'Barang tidak ditemukan.' // Object.is equality
+
+- Expected:
+"Barang tidak ditemukan."
+
++ Received:
+undefined
+
+ ❯ tests/akses-modul-10.test.ts:89:37
+     87|     sebagai(pengguna);
+     88|     const hasil = await hapusAksi();
+     89|     if (pesan) expect(hasil?.pesan).toBe(pesan);
+       |                                     ^
+     90|     expect(await sisaProduk()).toBe(jumlahSisa);
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 12 passed (14)
+   Start at  00:00:11
+   Duration  1.73s (tests 42%, import 36%, transform 19%, setup 1%, worker 1%)
+
+Regression command exit: 1 (expected non-zero); source restored.
+
+=== npm test — setelah filter dipulihkan byte-for-byte ===
+
+> gudangku@1.0.0 test
+> vitest run
+
+ RUN  v5.0.3 C:/GudangKu
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  00:00:29
+   Duration  1.32s (tests 38%, import 37%, transform 22%, setup 2%, worker 1%)
+
+=== Integrasi HTTP dan database — produk_test ===
+
+PASS signup role-injection API returned 200
+PASS injected role=ADMIN persisted as PENGGUNA in database
+PASS signup role-injection API returned 200
+PASS second account defaults to PENGGUNA in database
+PASS fake cookie passes optimistic presence check but DAL redirects to /masuk
+PASS fake cookie does not produce a valid Better Auth session
+PASS create own product returned 201
+PASS create own product returned 201
+PASS A sees own product and not B's product
+PASS B sees own product and not A's product
+PASS B DELETE of A's product returns 404 and leaves A's row intact
+PASS ADMIN sees products owned by both A and B
+curl GET /api/v1/pengguna without session: HTTP 401
+curl GET /api/v1/pengguna as PENGGUNA: HTTP 403
+curl GET /api/v1/pengguna as ADMIN: HTTP 200
+PASS curl verifies the 401/403/200 access matrix
+Cleanup complete: 2 synthetic products and 2 synthetic users removed
+
+=== Pemeriksaan statis setelah implementasi dipulihkan ===
+
+PS> npx tsc --noEmit (PemWeb)
+Exit code: 0; tidak ada keluaran.
+
+PS> npm run lint (PemWeb)
+> gudangku-next@0.1.0 lint
+> eslint
+
+Exit code: 0; tidak ada diagnostic.
