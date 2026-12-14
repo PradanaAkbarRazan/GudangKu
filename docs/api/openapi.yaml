@@ -16,6 +16,8 @@ tags:
     description: Operasi pengelolaan barang
   - name: Riwayat Stok
     description: Riwayat pergerakan stok barang
+  - name: Pengguna
+    description: Operasi ADMIN untuk data pengguna
 
 paths:
 
@@ -63,6 +65,8 @@ paths:
         - Barang
       summary: Menambahkan barang baru
       operationId: tambahBarang
+      security:
+        - BetterAuthCookie: []
       requestBody:
         required: true
         content:
@@ -83,6 +87,8 @@ paths:
                 $ref: "#/components/schemas/Barang"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
@@ -118,6 +124,8 @@ paths:
         - Barang
       summary: Memperbarui sebagian data barang
       operationId: ubahBarang
+      security:
+        - BetterAuthCookie: []
       requestBody:
         required: true
         content:
@@ -133,6 +141,8 @@ paths:
                 $ref: "#/components/schemas/Barang"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -148,11 +158,15 @@ paths:
       summary: Menghapus barang
       description: Barang tidak dapat dihapus jika masih memiliki riwayat stok.
       operationId: hapusBarang
+      security:
+        - BetterAuthCookie: []
       responses:
         "204":
           description: Barang berhasil dihapus
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -169,6 +183,8 @@ paths:
         - Riwayat Stok
       summary: Mendapatkan riwayat stok suatu barang
       operationId: daftarRiwayatStok
+      security:
+        - BetterAuthCookie: []
       parameters:
         - name: halaman
           in: query
@@ -194,12 +210,47 @@ paths:
                 $ref: "#/components/schemas/HalamanRiwayatStok"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
+  /api/v1/pengguna:
+    get:
+      tags:
+        - Pengguna
+      summary: Mendapatkan daftar pengguna (khusus ADMIN)
+      operationId: daftarPengguna
+      security:
+        - BetterAuthCookie: []
+      responses:
+        "200":
+          description: Daftar pengguna tanpa data autentikasi sensitif
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Pengguna"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
 components:
+  securitySchemes:
+    BetterAuthCookie:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
   parameters:
     IdBarang:
       name: id
@@ -210,6 +261,21 @@ components:
         type: string
 
   schemas:
+    Pengguna:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: [string, "null"]
+          enum: [PENGGUNA, ADMIN, null]
+
     Kategori:
       type: string
       enum:
@@ -431,6 +497,20 @@ components:
               type: string
 
   responses:
+    Unauthorized:
+      description: Sesi tidak tersedia atau tidak sah
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+    Forbidden:
+      description: Peran tidak memiliki izin
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
     BadRequest:
       description: Permintaan tidak valid
       content:

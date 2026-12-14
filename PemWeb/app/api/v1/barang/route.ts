@@ -12,6 +12,8 @@ import {
   skemaProdukBaru,
   skemaKueriProduk,
 } from "@/lib/skema";
+import { ambilSesi } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
 
 // GET /api/v1/barang
 // Mengambil daftar produk dengan pagination dan filter kategori.
@@ -37,6 +39,7 @@ export async function GET(request: Request) {
     const [data, total] = await prisma.$transaction([
       prisma.produk.findMany({
         where,
+        omit: { pemilikId: true },
         orderBy: { nama: "asc" },
         skip: (halaman - 1) * batas,
         take: batas,
@@ -65,6 +68,10 @@ export async function GET(request: Request) {
 // POST /api/v1/barang
 // Menambahkan produk baru dengan kodeRute otomatis.
 export async function POST(request: Request) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  if (!boleh(pengguna, "produk:buat")) return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
+
   const body = await bacaJson(request);
 
   if (!body.ok) {
@@ -115,7 +122,9 @@ export async function POST(request: Request) {
       data: {
         kodeRute,
         ...hasil.data,
+        pemilikId: pengguna.id,
       },
+      omit: { pemilikId: true },
     });
 
     return Response.json(produk, {

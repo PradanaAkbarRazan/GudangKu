@@ -25,7 +25,7 @@ export default function FormMasuk() {
           id="email"
           name="email"
           type="email"
-          autoComplete="username"
+          autoComplete="email"
           required
           className={kolom}
           aria-invalid={!!g?.email}
@@ -38,27 +38,27 @@ export default function FormMasuk() {
       </div>
 
       <div>
-        <label htmlFor="kataSandi" className="block font-medium">
+        <label htmlFor="password" className="block font-medium">
           Kata Sandi
         </label>
 
         <input
-          id="kataSandi"
-          name="kataSandi"
+          id="password"
+          name="password"
           type="password"
           autoComplete="current-password"
           required
           minLength={8}
           className={kolom}
-          aria-invalid={!!g?.kataSandi}
-          aria-describedby="galat-kataSandi"
+          aria-invalid={!!g?.password}
+          aria-describedby="galat-password"
         />
 
         <p
-          id="galat-kataSandi"
+          id="galat-password"
           className="mt-1 text-sm text-red-700"
         >
-          {g?.kataSandi?.[0]}
+          {g?.password?.[0]}
         </p>
       </div>
 

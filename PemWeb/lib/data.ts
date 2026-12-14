@@ -1,10 +1,11 @@
 
 import "server-only";
 
-import { prisma } from "./prisma";
 import { mockProducts } from "./mockData";
 import type { Product } from "./mockData";
 import type { MasukanBarang } from "./skema";
+import type { Pengguna } from "./otorisasi";
+import { daftarProdukMilik, cariProdukMilik } from "./layanan/produk";
 
 // Mengubah format data Prisma menjadi format yang digunakan UI GudangKu.
 type DataProduk = {
@@ -32,25 +33,18 @@ function ubahKeProduct(data: DataProduk): Product {
 }
 
 // Membaca seluruh produk dari PostgreSQL.
-export async function ambilDaftarBarang(): Promise<Product[]> {
-  const produk = await prisma.produk.findMany({
-    orderBy: {
-      dibuatPada: "desc",
-    },
-  });
+export async function ambilDaftarBarang(pengguna: Pengguna): Promise<Product[]> {
+  const produk = await daftarProdukMilik(pengguna);
 
   return produk.map(ubahKeProduct);
 }
 
 // Membaca satu produk berdasarkan ID database.
 export async function ambilBarang(
-  routeId: string
+  routeId: string,
+  pengguna: Pengguna,
 ): Promise<Product | null> {
-  const produk = await prisma.produk.findUnique({
-    where: {
-      id: routeId,
-    },
-  });
+  const produk = await cariProdukMilik(pengguna, routeId);
 
   return produk ? ubahKeProduct(produk) : null;
 }

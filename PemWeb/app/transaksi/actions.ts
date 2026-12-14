@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { bacaSesi } from "@/lib/sesi";
+import { ambilSesi } from "@/lib/dal";
+import { boleh, cakupanProduk } from "@/lib/otorisasi";
 import type { StatusForm } from "@/lib/status-form";
 
 const skemaRiwayat = z.object({
@@ -101,9 +102,11 @@ export async function simpanRiwayatStok(
   _sebelumnya: StatusForm,
   formData: FormData
 ): Promise<StatusForm> {
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return { pesan: "Silakan masuk terlebih dahulu." };
   }
+  if (!boleh(pengguna, "stok:catat")) return { pesan: "Akses ditolak." };
 
   const { hasil, nilai } = bacaMasukan(formData);
 
@@ -120,7 +123,7 @@ export async function simpanRiwayatStok(
   try {
     await prisma.$transaction(async (tx) => {
       const produk = await tx.produk.findUnique({
-        where: { id: data.produkId },
+        where: { id: data.produkId, ...cakupanProduk(pengguna) },
         select: { id: true, stok: true },
       });
 
@@ -171,9 +174,11 @@ export async function ubahRiwayatStok(
   _sebelumnya: StatusForm,
   formData: FormData
 ): Promise<StatusForm> {
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
     return { pesan: "Silakan masuk terlebih dahulu." };
   }
+  if (!boleh(pengguna, "stok:catat")) return { pesan: "Akses ditolak." };
 
   const { hasil, nilai } = bacaMasukan(formData);
 
@@ -189,8 +194,8 @@ export async function ubahRiwayatStok(
 
   try {
     await prisma.$transaction(async (tx) => {
-      const riwayatLama = await tx.riwayatStok.findUnique({
-        where: { id },
+      const riwayatLama = await tx.riwayatStok.findFirst({
+        where: { id, produk: { is: cakupanProduk(pengguna) } },
       });
 
       if (!riwayatLama) {
@@ -205,7 +210,7 @@ export async function ubahRiwayatStok(
       ];
 
       const daftarProduk = await tx.produk.findMany({
-        where: { id: { in: idProduk } },
+        where: { id: { in: idProduk }, ...cakupanProduk(pengguna) },
         select: { id: true, stok: true },
       });
 
@@ -250,8 +255,8 @@ export async function ubahRiwayatStok(
         });
       }
 
-      await tx.riwayatStok.update({
-        where: { id },
+      await tx.riwayatStok.updateMany({
+        where: { id, produk: { is: cakupanProduk(pengguna) } },
         data: {
           produkId: data.produkId,
           jenis: data.jenis,
@@ -277,16 +282,18 @@ export async function hapusRiwayatStok(
   _sebelumnya: StatusForm,
   _formData: FormData
 ): Promise<StatusForm> {
-  if (!(await bacaSesi())) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
       void _sebelumnya;
   void _formData;
     return { pesan: "Silakan masuk terlebih dahulu." };
   }
+  if (!boleh(pengguna, "stok:catat")) return { pesan: "Akses ditolak." };
 
   try {
     await prisma.$transaction(async (tx) => {
-      const riwayat = await tx.riwayatStok.findUnique({
-        where: { id },
+      const riwayat = await tx.riwayatStok.findFirst({
+        where: { id, produk: { is: cakupanProduk(pengguna) } },
       });
 
       if (!riwayat) {
@@ -297,7 +304,7 @@ export async function hapusRiwayatStok(
       }
 
       const produk = await tx.produk.findUnique({
-        where: { id: riwayat.produkId },
+        where: { id: riwayat.produkId, ...cakupanProduk(pengguna) },
         select: { id: true, stok: true },
       });
 
@@ -324,8 +331,8 @@ export async function hapusRiwayatStok(
         data: { stok: stokBaru },
       });
 
-      await tx.riwayatStok.delete({
-        where: { id },
+      await tx.riwayatStok.deleteMany({
+        where: { id, produk: { is: cakupanProduk(pengguna) } },
       });
     });
   } catch (error) {

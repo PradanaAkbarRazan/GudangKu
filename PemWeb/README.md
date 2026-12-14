@@ -31,6 +31,7 @@ Pemilik toko kecil, UMKM, dan petugas inventori yang membutuhkan pencatatan pers
 - Tailwind CSS
 - Next.js App Router
 - Turbopack untuk proses development dan build
+- Better Auth 1.7.30 untuk autentikasi email/kata sandi dan sesi database
 
 ## 5. Peta Rute
 
@@ -41,6 +42,10 @@ Pemilik toko kecil, UMKM, dan petugas inventori yang membutuhkan pencatatan pers
 | `/barang/[id]` | `app/barang/[id]/page.tsx` | Detail barang berdasarkan ID |
 | `/tentang` | `app/tentang/page.tsx` | Informasi aplikasi |
 | `/transaksi` | `app/transaksi/page.tsx` | Halaman transaksi |
+| `/masuk` | `app/masuk/page.tsx` | Masuk dengan Better Auth |
+| `/daftar` | `app/daftar/page.tsx` | Membuat akun ber-role PENGGUNA |
+| `/api/auth/*` | `app/api/auth/[...all]/route.ts` | Endpoint Better Auth |
+| `/api/v1/pengguna` | `app/api/v1/pengguna/route.ts` | Daftar pengguna khusus ADMIN |
 
 Rute detail barang menggunakan parameter dinamis `[id]`. Parameter tersebut divalidasi sebelum data barang dicari.
 
@@ -125,4 +130,4 @@ Dokumentasi lengkap dan bukti pengujian tersedia di:
 
 ## 9. Catatan Pengembangan
 
-Data aplikasi pada tahap ini masih berupa mock data dan belum terhubung ke database. Fitur pengelolaan inventori dan prediksi stok akan dikembangkan secara bertahap sesuai milestone proyek.
+GudangKu memakai PostgreSQL untuk data inventori. Autentikasi Better Auth menggunakan `BETTER_AUTH_SECRET` dan `BETTER_AUTH_URL` pada `.env`. Matriks akses dan dokumentasi Modul 10 ada di `docs/keamanan.md` dan `docs/praktikum/modul-10.md`.

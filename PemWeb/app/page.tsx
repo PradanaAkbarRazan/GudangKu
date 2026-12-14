@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import PageHeader from "@/components/PageHeader";
 import InventoryClient from "@/components/InventoryClient";
 import { ambilDaftarBarang } from "@/lib/data";
+import { sesiWajib } from "@/lib/dal";
 
 export const metadata: Metadata = {
   title: "Daftar Barang",
@@ -22,7 +23,8 @@ export default function HomePage() {
 async function KontenHalamanUtama() {
   await connection();
 
-  const daftarBarang = await ambilDaftarBarang();
+  const pengguna = await sesiWajib();
+  const daftarBarang = await ambilDaftarBarang(pengguna);
 
   return (
     <div>

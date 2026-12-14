@@ -7,6 +7,9 @@ import {
   problem,
 } from "@/lib/api/problem";
 import { skemaProdukUbah } from "@/lib/skema";
+import { ambilSesi } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
+import { cariProdukMilik, hapusProdukMilik, ubahProdukMilik } from "@/lib/layanan/produk";
 
 type KonteksRoute = {
   params: Promise<{ id: string }>;
@@ -28,6 +31,7 @@ export async function GET(
   try {
     const produk = await prisma.produk.findUnique({
       where: { id },
+      omit: { pemilikId: true },
     });
 
     if (!produk) {
@@ -50,6 +54,12 @@ export async function PATCH(
   request: Request,
   { params }: KonteksRoute
 ) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  if (!boleh(pengguna, "produk:ubah-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
+  }
+
   const id = await bacaId(params);
 
   if (!id) {
@@ -65,11 +75,9 @@ export async function PATCH(
   if (!hasil.success) return galatValidasi(hasil.error);
 
   try {
-    const produk = await prisma.produk.update({
-      where: { id },
-      data: hasil.data,
-    });
-
+    const hasilUbah = await ubahProdukMilik(pengguna, id, hasil.data);
+    if (hasilUbah.count === 0) return problem(404, "Not Found", { detail: "Barang tidak ditemukan." });
+    const produk = await cariProdukMilik(pengguna, id);
     return Response.json(produk);
   } catch (error) {
     if (
@@ -100,6 +108,12 @@ export async function DELETE(
   _request: Request,
   { params }: KonteksRoute
 ) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  if (!boleh(pengguna, "produk:hapus-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
+  }
+
   const id = await bacaId(params);
 
   if (!id) {
@@ -109,9 +123,7 @@ export async function DELETE(
   }
 
   try {
-    const produk = await prisma.produk.findUnique({
-      where: { id },
-    });
+    const produk = await cariProdukMilik(pengguna, id);
 
     if (!produk) {
       return problem(404, "Not Found", {
@@ -129,9 +141,7 @@ export async function DELETE(
       });
     }
 
-    await prisma.produk.delete({
-      where: { id },
-    });
+    await hapusProdukMilik(pengguna, id);
 
     return new Response(null, { status: 204 });
   } catch (error) {
