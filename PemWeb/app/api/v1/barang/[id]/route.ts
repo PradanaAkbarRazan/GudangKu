@@ -10,6 +10,7 @@ import { skemaProdukUbah } from "@/lib/skema";
 import { ambilSesi } from "@/lib/dal";
 import { boleh } from "@/lib/otorisasi";
 import { cariProdukMilik, hapusProdukMilik, ubahProdukMilik } from "@/lib/layanan/produk";
+import { catatKejadian } from "@/lib/log-keamanan";
 
 type KonteksRoute = {
   params: Promise<{ id: string }>;
@@ -76,7 +77,14 @@ export async function PATCH(
 
   try {
     const hasilUbah = await ubahProdukMilik(pengguna, id, hasil.data);
-    if (hasilUbah.count === 0) return problem(404, "Not Found", { detail: "Barang tidak ditemukan." });
+    if (hasilUbah.count === 0) {
+      catatKejadian("akses_ditolak", {
+        userId: pengguna.id,
+        itemId: id,
+        rute: "PATCH /api/v1/barang/[id]",
+      });
+      return problem(404, "Not Found", { detail: "Barang tidak ditemukan." });
+    }
     const produk = await cariProdukMilik(pengguna, id);
     return Response.json(produk);
   } catch (error) {

@@ -32,9 +32,13 @@ export async function GET(request: Request) {
       });
     }
 
-    const { halaman, batas, kategori } = hasilKueri.data;
+    const { halaman, batas, kategori, q } = hasilKueri.data;
 
-    const where = kategori ? { kategori } : {};
+    const where = {
+      tersedia: true,
+      ...(kategori ? { kategori } : {}),
+      ...(q ? { nama: { contains: q, mode: "insensitive" as const } } : {}),
+    };
 
     const [data, total] = await prisma.$transaction([
       prisma.produk.findMany({

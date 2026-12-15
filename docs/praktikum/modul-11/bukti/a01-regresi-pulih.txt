@@ -1,0 +1,10 @@
+
+ RUN  v5.0.3 C:/GudangKu
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:11:33
+   Duration  714ms (import 55%, transform 35%, tests 6%, setup 3%, worker 1%)
+
+restored-safe-version test exit code: 0

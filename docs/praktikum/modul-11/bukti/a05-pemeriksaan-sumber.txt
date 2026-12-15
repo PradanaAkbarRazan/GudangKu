@@ -1,0 +1,3 @@
+rg -n dangerouslySetInnerHTML|queryRawUnsafe|executeRawUnsafe PemWeb/app PemWeb/lib PemWeb/scripts PemWeb/components tests
+(no output; no matches in application and test source)
+exit code: 1

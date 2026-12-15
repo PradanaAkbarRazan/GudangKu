@@ -106,6 +106,7 @@ export const skemaKueriProduk = z.object({
   halaman: z.coerce.number().int().min(1).default(1),
   batas: z.coerce.number().int().min(1).max(50).default(10),
   kategori: z.enum(KATEGORI_API).optional(),
+  q: z.string().trim().max(50).optional(),
 });
 
 // ID Produk berupa CUID, bukan angka

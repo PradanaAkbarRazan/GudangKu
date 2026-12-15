@@ -1,0 +1,47 @@
+
+ RUN  v5.0.3 C:/GudangKu
+
+ ? tests/api/barang-idor.test.ts (2 tests | 1 failed) 43ms
+   ? PATCH barang membatasi kepemilikan (2)
+     × mengembalikan 404 dan mengikat kueri ke pemilik sesi 13ms
+System.Management.Automation.RemoteException
+??????? Failed Tests 1 ???????
+System.Management.Automation.RemoteException
+ FAIL  tests/api/barang-idor.test.ts > PATCH barang membatasi kepemilikan > mengembalikan 404 dan mengikat kueri ke pemilik sesi
+AssertionError: expected "vi.fn()" to be called with arguments: [ { where: { …(2) }, …(1) } ]
+System.Management.Automation.RemoteException
+Received:
+System.Management.Automation.RemoteException
+  1st vi.fn() call:
+System.Management.Automation.RemoteException
+@@ -3,9 +3,8 @@
+      "data": {
+        "nama": "Panel Baru",
+      },
+      "where": {
+        "id": "clh3q6j8a0000u1z5m2x9k3p4",
+-       "pemilikId": "user-b",
+      },
+    },
+  ]
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+Number of calls: 1
+System.Management.Automation.RemoteException
+ ? tests/api/barang-idor.test.ts:31:38
+     29|     const response = await PATCH(requestPatch(), { params: Promise.res…
+     30|     expect(response.status).toBe(404);
+     31|     expect(prisma.produk.updateMany).toHaveBeenCalledWith({
+       |                                      ^
+     32|       where: { id: idUji, pemilikId: "user-b" },
+     33|       data: { nama: "Panel Baru" },
+System.Management.Automation.RemoteException
+????????????????????????[1/1]?
+System.Management.Automation.RemoteException
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  17:11:23
+   Duration  1.41s (import 61%, transform 24%, tests 6%, worker 5%, setup 4%)
+
+temporary-vulnerable version test exit code: 1

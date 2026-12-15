@@ -1,0 +1,5 @@
+
+> gudangku-next@0.1.0 lint
+> eslint app components lib scripts next.config.ts
+
+exit code: 0
