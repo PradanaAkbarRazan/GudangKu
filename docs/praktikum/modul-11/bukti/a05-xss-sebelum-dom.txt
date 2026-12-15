@@ -1,0 +1,2 @@
+HTML SSR sebelum perbaikan (respons localhost):
+<img src=x onerror="alert('XSS ' + document.domain)">

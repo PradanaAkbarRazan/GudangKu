@@ -1,0 +1,2 @@
+No TypeScript diagnostics.
+exit code: 0

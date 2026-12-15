@@ -1,0 +1,9 @@
+node.exe : {"waktu":"2026-12-15T10:02:38.899Z","jenis":"akses_ditolak","userId":"cc0Pj1eGFxbSFAq67RyIA1U8FXQU7kyk","ite
+{"waktu":"2026-12-15T10:03:33.570Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:03:33.805Z","jenis":"login_gagal","email":"t***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:39.824Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:39.992Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:40.133Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:40.271Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:40.427Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-15T10:06:57.421Z","jenis":"akses_ditolak","userId":"cc0Pj1eGFxbSFAq67RyIA1U8FXQU7kyk","itemId":"cmxoi

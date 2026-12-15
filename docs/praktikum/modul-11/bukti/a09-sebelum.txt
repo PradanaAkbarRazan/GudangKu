@@ -1,0 +1,4 @@
+﻿Sampel stdout server sebelum mitigasi (dari delapan login gagal pada build rentan):
+2026-12-15T09:42:17.544Z WARN [Better Auth]: Invalid password
+
+PATCH Budi pada produk Ani saat versi rentan menghasilkan HTTP 200 dan body null; tidak ada baris JSON akses_ditolak. Hook login dan catatKejadian belum terpasang pada build ini.

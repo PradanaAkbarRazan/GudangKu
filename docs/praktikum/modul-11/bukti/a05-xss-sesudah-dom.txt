@@ -1,0 +1,6 @@
+{
+  "heading": "<img src=x onerror=\"alert('XSS ' + document.domain)\">",
+  "imageCount": 0,
+  "dialogCount": 0,
+  "cspErrors": []
+}

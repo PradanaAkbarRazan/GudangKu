@@ -1,0 +1,2 @@
+Hasil cURL setelah perbaikan: HTTP 200
+{"data":[],"meta":{"halaman":1,"batas":10,"total":0,"totalHalaman":0}}

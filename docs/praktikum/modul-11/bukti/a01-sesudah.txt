@@ -1,0 +1,5 @@
+Budi HTTP 404
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Barang tidak ditemukan."}
+
+Ani HTTP 200
+{"id":"cmxoifhbr0000r0tzthfc0zp8","kodeRute":"PRD001","nama":"Modul11 Panel Tersedia Ani","kategori":"Sembako","stok":7,"stokMinimum":1,"satuan":"pcs","tersedia":true,"dibuatPada":"2026-12-15T09:39:30.808Z","diperbaruiPada":"2026-12-15T10:02:39.039Z","pemilikId":"P4NNAZZD9bHDQdX7tJO0tquaqjrmNSX4"}

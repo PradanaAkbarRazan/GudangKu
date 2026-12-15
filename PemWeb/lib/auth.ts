@@ -2,9 +2,11 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { verifyPassword } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import argon2 from "argon2";
 
 import { prisma } from "@/lib/prisma";
+import { catatKejadian, samarkanEmail } from "@/lib/log-keamanan";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -28,6 +30,28 @@ export const auth = betterAuth({
         return verifyPassword({ hash, password });
       },
     },
+  },
+
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+    },
+  },
+
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      if (ctx.context.returned instanceof APIError) {
+        const email = String(ctx.body?.email ?? "");
+        catatKejadian("login_gagal", {
+          email: samarkanEmail(email),
+          rute: ctx.path,
+        });
+      }
+    }),
   },
 
   user: {
