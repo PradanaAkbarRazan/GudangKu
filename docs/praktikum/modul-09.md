@@ -5,7 +5,7 @@ Repositori : [PradanaAkbarRazan/GudangKu](https://github.com/PradanaAkbarRazan/G
 
 ## 1. Layanan Eksternal
 
-- **Layanan:** Open-Meteo Weather Forecast API ([dokumentasi](https://open-meteo.com/en/docs)); mengambil suhu saat ini (`temperature_2m`) dan waktu pengamatan untuk koordinat sekitar kampus (−6.23, 106.78). Untuk penggunaan nonkomersial tidak perlu API key; pemanggilan dibatasi sesuai ketentuan layanan.
+- **Layanan:** Open-Meteo Weather Forecast API ([dokumentasi](https://open-meteo.com/en/docs)); mengambil suhu saat ini (`temperature_2m`) dan waktu pengamatan untuk titik bawaan Jakarta (−6.23, 106.78), yang dipakai sebagai konteks cuaca area GudangKu. Titik ini belum diatur per pengguna/gudang.
 - **Environment:** `CUACA_API_URL` (server only). `.env.example` memuat `CUACA_API_URL=https://api.open-meteo.com/v1/forecast`; tidak ada nilai rahasia.
 - **Penanganan:** `AbortSignal.timeout(3000)`, pemeriksaan `response.ok`, validasi Zod, dan fallback `null`. Endpoint mengembalikan `200` dengan `{suhuC, waktu}` atau `503 application/problem+json`; komponen cuaca gagal secara terpisah sehingga katalog tetap tampil. Cuaca tidak di-cache dan respons API memakai `Cache-Control: no-store`.
 - **Bukti curl:** [200 dari server tiruan lokal berformat Open-Meteo](modul-09/bukti/curl-200.txt) dan [503 saat URL layanan gagal](modul-09/bukti/curl-503.txt). Permintaan langsung ke Open-Meteo dari lingkungan verifikasi ini gagal di jaringan (`TypeError`), sehingga hasil 200 tidak diklaim berasal dari layanan publik langsung.
@@ -69,8 +69,8 @@ Katalog hanya menyertakan produk tersedia dan menghilangkan `pemilikId`, sehingg
 
 ## 6. Kendala dan Penyelesaian
 
-Koneksi jaringan dari proses aplikasi ke Open-Meteo tidak tersedia pada lingkungan verifikasi ini. Kegagalan tersebut memicu fallback `null` dan status 503 seperti yang dirancang. Jalur HTTP 200 diverifikasi dengan curl melalui server tiruan lokal yang mengirim bentuk JSON Open-Meteo; respons langsung dari penyedia publik belum terverifikasi di lingkungan ini. Pengamatan cache telah dijalankan pada `produk_test`, dan tiga screenshot antarmuka sudah disimpan.
+Koneksi jaringan dari proses aplikasi ke Open-Meteo tidak tersedia pada lingkungan verifikasi ini. Kegagalan tersebut memicu fallback `null` dan status 503 seperti yang dirancang. Jalur HTTP 200 diverifikasi dengan curl melalui server tiruan lokal yang mengirim bentuk JSON Open-Meteo; respons langsung dari penyedia publik belum terverifikasi di lingkungan ini. Pengamatan cache telah dijalankan pada PostgreSQL uji dan tiga screenshot antarmuka sudah disimpan.
 
 ## 7. Catatan Pemanfaatan AI
 
-OpenAI Codex membantu membaca instruksi, memetakan kebutuhan ke struktur GudangKu, menulis integrasi cuaca/katalog, menambah spesifikasi OpenAPI dan koleksi Postman, menyusun tes, serta menyiapkan dokumen. Perintah verifikasi: `npm run test:run`, `npx tsc --noEmit -p PemWeb/tsconfig.json`, `npm run lint` dari `PemWeb/`, dan lint OpenAPI. Hasil dicatat di folder bukti. Semua tes API memakai `PemWeb/.env.test` dan skrip `tests/setup-env.ts` menolak konfigurasi yang tidak menunjuk `produk_test`; hasil mutation test diperiksa sebelum kode 422 dipulihkan.
+OpenAI Codex membantu membaca instruksi, memetakan kebutuhan ke struktur GudangKu, menulis integrasi cuaca/katalog, menambah spesifikasi OpenAPI dan koleksi Postman, menyusun tes, serta menyiapkan dokumen. Perintah verifikasi: `npm run test:run`, `npx tsc --noEmit -p PemWeb/tsconfig.json`, `npm run lint` dari `PemWeb/`, dan lint OpenAPI. Hasil dicatat di folder bukti. Tes integrasi membaca `PemWeb/.env.test`; guard saat ini menolak nama database yang tidak memuat `_uji`. Hasil mutation test diperiksa sebelum kode 422 dipulihkan.

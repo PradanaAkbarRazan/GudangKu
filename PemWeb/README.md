@@ -1,133 +1,41 @@
-# GudangKu — PemWeb
+# GudangKu Web — PemWeb
 
-## 1. Deskripsi Produk
+Ini adalah aplikasi web GudangKu yang dikembangkan sebagai produk berkelanjutan hingga milestone **v0.3**. Dokumen repository utama memuat arsitektur, setup, endpoint, pengujian, dan tautan bukti: [README GudangKu](../README.md).
 
-GudangKu adalah aplikasi Inventory Management & Stock Prediction yang dirancang untuk membantu toko kecil dan UMKM mengelola persediaan barang.
+## Stack aplikasi
 
-Aplikasi ini dikembangkan sebagai antarmuka pengelolaan inventori. Pengguna dapat melihat daftar barang, mencari barang berdasarkan nama atau kategori, melihat detail persediaan, serta membuka halaman transaksi.
+Next.js App Router 16.5.1, React, TypeScript, Tailwind CSS, Prisma 7/PostgreSQL, Better Auth, dan Zod. Katalog publik menggunakan cache katalog yang terpisah dari data sesi. Informasi suhu Open-Meteo ditampilkan pada katalog dengan status memuat dan fallback saat layanan gagal.
 
-Pengembangan pada tahap ini menggunakan mock data. Integrasi database dan prediksi stok akan dikembangkan pada tahap berikutnya.
+## Fitur utama
 
-## 2. Sasaran Pengguna
+- Pengguna masuk dan mendaftar dengan sesi Better Auth.
+- `PENGGUNA` membuat, mengubah, dan menghapus barang miliknya sendiri; `ADMIN` mengelola seluruh barang dan melihat pengguna.
+- Katalog publik hanya menampilkan barang tersedia.
+- Riwayat stok terhubung ke barang dan dilindungi pemeriksaan kepemilikan server-side.
+- API v1 menggunakan respons Problem Details untuk kondisi kesalahan.
 
-Pemilik toko kecil, UMKM, dan petugas inventori yang membutuhkan pencatatan persediaan barang secara terstruktur.
+## Endpoint
 
-## 3. Fitur Aplikasi
+| Endpoint | Fungsi |
+|---|---|
+| `GET /api/v1/barang` | Katalog publik dengan filter dan pagination. |
+| `POST /api/v1/barang` | Membuat barang; sesi wajib. |
+| `GET/PATCH/DELETE /api/v1/barang/{id}` | Detail publik barang tersedia; mutasi mensyaratkan pemilik atau ADMIN. |
+| `GET /api/v1/barang/{id}/riwayat-stok` | Riwayat untuk pemilik atau ADMIN. |
+| `GET /api/v1/pengguna` | Daftar pengguna khusus ADMIN. |
+| `GET /api/v1/cuaca` | Suhu Open-Meteo atau `503` saat layanan tidak tersedia. |
 
-- Halaman utama GudangKu.
-- Daftar barang dan pencarian berdasarkan nama atau kategori.
-- Halaman detail barang berdasarkan ID.
-- Informasi stok, batas stok minimum, dan status persediaan.
-- Halaman transaksi.
-- Halaman informasi tentang aplikasi.
-- Navigasi berbasis Next.js App Router.
-- Layout, template, loading state, error boundary, dan halaman not-found.
+Spesifikasi lengkap: [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
 
-## 4. Teknologi
+## Jalankan aplikasi
 
-- Next.js 16.4.2
-- React
-- TypeScript
-- Tailwind CSS
-- Next.js App Router
-- Turbopack untuk proses development dan build
-- Better Auth 1.7.30 untuk autentikasi email/kata sandi dan sesi database
+Konfigurasikan `PemWeb/.env` secara lokal dari `.env.example`; isi `DATABASE_URL`, `BETTER_AUTH_SECRET`, dan `BETTER_AUTH_URL` tanpa memasukkan nilai rahasia ke repository. Dari folder `PemWeb/`:
 
-## 5. Peta Rute
-
-| URL | Berkas | Fungsi |
-|---|---|---|
-| `/` | `app/page.tsx` | Halaman utama |
-| `/barang` | `app/barang/page.tsx` | Daftar dan pencarian barang |
-| `/barang/[id]` | `app/barang/[id]/page.tsx` | Detail barang berdasarkan ID |
-| `/tentang` | `app/tentang/page.tsx` | Informasi aplikasi |
-| `/transaksi` | `app/transaksi/page.tsx` | Halaman transaksi |
-| `/masuk` | `app/masuk/page.tsx` | Masuk dengan Better Auth |
-| `/daftar` | `app/daftar/page.tsx` | Membuat akun ber-role PENGGUNA |
-| `/api/auth/*` | `app/api/auth/[...all]/route.ts` | Endpoint Better Auth |
-| `/api/v1/pengguna` | `app/api/v1/pengguna/route.ts` | Daftar pengguna khusus ADMIN |
-
-Rute detail barang menggunakan parameter dinamis `[id]`. Parameter tersebut divalidasi sebelum data barang dicari.
-
-## 6. Struktur Direktori
-
-```text
-PemWeb/
-├── app/
-│   ├── barang/
-│   │   ├── [id]/
-│   │   ├── error.tsx
-│   │   ├── layout.tsx
-│   │   ├── loading.tsx
-│   │   ├── page.tsx
-│   │   └── template.tsx
-│   ├── tentang/
-│   ├── transaksi/
-│   ├── globals.css
-│   ├── layout.tsx
-│   ├── not-found.tsx
-│   └── page.tsx
-├── components/
-├── lib/
-├── public/
-├── eslint.config.mjs
-├── next.config.ts
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-└── README.md
-```
-
-## 7. Menjalankan Aplikasi
-
-Pastikan Node.js dan npm tersedia. Jalankan perintah berikut dari direktori `PemWeb`.
-
-### Instalasi dependensi
-
-```bash
+```powershell
 npm ci
-```
-
-### Development
-
-```bash
+npx prisma generate
+npx prisma migrate deploy
 npm run dev
 ```
 
-Buka `http://localhost:3000` melalui browser.
-
-### Pemeriksaan TypeScript
-
-```bash
-npx tsc --noEmit
-```
-
-### Pemeriksaan lint
-
-```bash
-npm run lint
-```
-
-### Build production
-
-```bash
-npm run build
-```
-
-### Menjalankan hasil build production
-
-```bash
-npm run start
-```
-
-## 8. Verifikasi Modul 4
-
-Aplikasi telah diuji menggunakan pemeriksaan TypeScript, ESLint, dan build production. Pengujian juga mencakup rute dinamis, validasi parameter, layout dan template, loading, error boundary, serta batas modul `server-only`.
-
-Dokumentasi lengkap dan bukti pengujian tersedia di:
-
-`docs/praktikum/modul-04.md`
-
-## 9. Catatan Pengembangan
-
-GudangKu memakai PostgreSQL untuk data inventori. Autentikasi Better Auth menggunakan `BETTER_AUTH_SECRET` dan `BETTER_AUTH_URL` pada `.env`. Matriks akses dan dokumentasi Modul 10 ada di `docs/keamanan.md` dan `docs/praktikum/modul-10.md`.
+Detail setup PostgreSQL dan tes database uji `produk_uji` ada pada [README utama](../README.md).

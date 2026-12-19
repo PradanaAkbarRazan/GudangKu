@@ -12,10 +12,10 @@ export default async function KartuCuaca() {
   }
 
   return (
-    <aside aria-label="Cuaca sekitar kampus" className="rounded-xl border border-sky-200 bg-sky-50 p-4">
-      <h2 className="font-semibold text-sky-950">Cuaca sekitar kampus</h2>
+    <aside aria-label="Cuaca area GudangKu" className="rounded-xl border border-sky-200 bg-sky-50 p-4">
+      <h2 className="font-semibold text-sky-950">Cuaca area GudangKu</h2>
       <p className="mt-1 text-2xl font-bold text-sky-900">{cuaca.suhuC}°C</p>
-      <p className="mt-1 text-sm text-sky-800">Data Open-Meteo pukul {cuaca.waktu} WIB</p>
+      <p className="mt-1 text-sm text-sky-800">Data Open-Meteo untuk konteks penyimpanan dan pengiriman pukul {cuaca.waktu} WIB</p>
     </aside>
   );
 }

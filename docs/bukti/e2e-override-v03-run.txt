@@ -1,0 +1,75 @@
+
+> gudangku@1.0.0 e2e
+> npm run db:uji && node PemWeb/scripts/build-db-uji.mjs && node node_modules/@playwright/test/cli.js test
+
+
+> gudangku@1.0.0 db:uji
+> node PemWeb/scripts/migrasi-db-uji.mjs && node PemWeb/scripts/seed-db-uji.mjs
+
+Datasource "db": PostgreSQL database "produk_uji", schema "public" at "localhost:5432"
+
+4 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Seed uji E2E selesai: 3 akun sintetis dan 2 produk uji.
+Build uji memakai basis data dengan nama yang memuat _uji.
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local, .env
+✓ Running next.config.ts took 45ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ✓ agentFeedback
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1030ms
+  Running TypeScript ...
+  Finished TypeScript in 3.3s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/15) ...
+  Generating static pages using 11 workers (3/15) 
+  Generating static pages using 11 workers (7/15) 
+  Generating static pages using 11 workers (11/15) 
+✓ Generating static pages using 11 workers (15/15) in 952ms
+  Finalizing page optimization ...
+
+Route (app)                           Revalidate  Expire
+┌ ◐ /
+├ ◐ /_not-found
+├ ƒ /api/auth/[...all]
+├ ƒ /api/v1/barang
+├ ƒ /api/v1/barang/[id]
+├ ƒ /api/v1/barang/[id]/riwayat-stok
+├ ƒ /api/v1/cuaca
+├ ƒ /api/v1/pengguna
+├ ◐ /barang
+├   /barang/[id]
+│ └ ◐ /barang/[id]
+├   /barang/[id]/edit
+│ └ ◐ /barang/[id]/edit
+├ ◐ /barang/tambah
+├ ◐ /daftar
+├ ◐ /katalog                                  1h      1d
+├ ◐ /masuk
+├ ◐ /tentang
+└ ◐ /transaksi
+
+
+ƒ Proxy (Middleware)
+
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+
+Running 9 tests using 1 worker
+
+  ok 1 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai pengguna1 (2.4s)
+  ok 2 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai pengguna2 (482ms)
+  ok 3 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai admin (480ms)
+  ok 4 [chromium] › e2e\akses.spec.ts:8:3 › tanpa login › halaman tambah barang dialihkan ke /masuk (243ms)
+  ok 5 [chromium] › e2e\akses.spec.ts:13:3 › tanpa login › POST /api/v1/barang ditolak 401 (196ms)
+  ok 6 [chromium] › e2e\akses.spec.ts:30:3 › sebagai pengguna1 › peran salah: GET /api/v1/pengguna ditolak 403 (147ms)
+  ok 7 [chromium] › e2e\akses.spec.ts:36:3 › sebagai pengguna1 › objek milik pengguna2: DELETE /api/v1/barang/{id} ditolak 404 tanpa data (106ms)
+  ok 8 [chromium] › e2e\akses.spec.ts:50:3 › sebagai admin (kontrol positif) › GET /api/v1/pengguna mengembalikan 200 (99ms)
+  ok 9 [chromium] › e2e\barang.spec.ts:5:1 › pengguna menambah barang dan melihatnya di katalog (998ms)

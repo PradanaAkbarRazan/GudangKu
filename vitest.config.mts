@@ -35,6 +35,7 @@ export default defineConfig({
             "Kriptografi/tests/**/*.test.ts",
             "tests/api/barang-idor.test.ts",
             "tests/api/cuaca.test.ts",
+            "tests/api/pengguna.test.ts",
             "tests/eksternal/cuaca.test.ts",
           ],
         },

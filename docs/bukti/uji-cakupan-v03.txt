@@ -1,0 +1,12 @@
+Keluaran aktual pengujian setelah Vite 8.4.4 dan override Effect 3.22.1 (19 Desember 2026):
+
+```text
+Test Files  11 passed (11)
+Tests       83 passed (83)
+Statements  85.84% (91/106)
+Branches    64.1% (50/78)
+Functions   100% (12/12)
+Lines       87.37% (90/103)
+```
+
+Lint ESLint dan pemeriksaan TypeScript selesai tanpa error sebelum Vitest berjalan dalam `npm run uji:semua`. Migrasi dan seed E2E pasca-override memakai `produk_uji`, build berhasil, dan semua 9 kasus Playwright melaporkan `ok`; sesi Codex tidak mengembalikan ringkasan exit akhir.
