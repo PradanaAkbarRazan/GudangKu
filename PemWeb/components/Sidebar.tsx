@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const navigation = [
   { label: "Dashboard", path: "/" },
   { label: "Daftar Barang", path: "/barang" },
+  { label: "Katalog Publik", path: "/katalog" },
   { label: "Transaksi Stok", path: "/transaksi" },
   { label: "Tentang", path: "/tentang" },
 ];

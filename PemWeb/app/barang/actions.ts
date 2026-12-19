@@ -2,7 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -106,6 +106,7 @@ export async function simpanBarang(
     });
 
     // 6. Memperbarui halaman daftar barang dan dashboard.
+    revalidateTag("katalog-produk", "max");
     revalidatePath("/barang");
     revalidatePath("/");
 
@@ -230,6 +231,7 @@ export async function ubahBarang(
   revalidatePath("/");
   revalidatePath("/barang");
   revalidatePath(`/barang/${id}`);
+  revalidateTag("katalog-produk", "max");
 
   return {
     pesan: "Perubahan barang berhasil disimpan.",
@@ -292,6 +294,7 @@ export async function hapusBarang(
   revalidatePath("/");
   revalidatePath("/barang");
   revalidatePath("/transaksi");
+  revalidateTag("katalog-produk", "max");
 
   // 4. Kembali ke daftar barang.
   redirect("/barang");
