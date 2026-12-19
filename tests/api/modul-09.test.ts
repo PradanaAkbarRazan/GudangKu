@@ -36,6 +36,7 @@ const dataBaru = (nama = `M09 Produk Baru ${Date.now()}`) => ({
 
 beforeEach(async () => {
   idProduk = (await buatDataUji()).id;
+  await prisma.produk.update({ where: { id: idProduk }, data: { tersedia: true } });
   vi.mocked(ambilSesi).mockReset();
 });
 
@@ -87,6 +88,13 @@ describe("GET /api/v1/barang/{id}", () => {
     const response = await detail(new Request(`${URL_DAFTAR}/${idProduk}`), konteks(idProduk));
     expect(response.status).toBe(200);
     expect((await response.json()).id).toBe(idProduk);
+  });
+
+  it("404 menyembunyikan produk yang tidak tersedia dari katalog publik", async () => {
+    await prisma.produk.update({ where: { id: idProduk }, data: { tersedia: false } });
+    const response = await detail(new Request(`${URL_DAFTAR}/${idProduk}`), konteks(idProduk));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toContain("application/problem+json");
   });
 
   it("404 untuk produk yang tidak ada", async () => {

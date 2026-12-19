@@ -1,0 +1,16 @@
+Perintah aktual sebelum override Effect (19 Desember 2026): `CI=1 npm run e2e`
+
+```text
+Datasource: PostgreSQL database "produk_uji", schema "public" at "localhost:5432"
+No pending migrations to apply.
+Seed uji E2E selesai: 3 akun sintetis dan 2 produk uji.
+Build pengujian memakai basis data dengan nama yang memuat _uji.
+Next.js production build: berhasil.
+Running 9 tests using 1 worker
+9 passed (14.3s)
+EXIT_CODE=0
+```
+
+Seluruh tes memakai database sintetis `produk_uji`; tidak ada reset database development atau production.
+
+Verifikasi pasca-override juga melaporkan semua 9 kasus dengan status `ok`, dan build/migrasi berhasil. Namun sesi runner yang diluncurkan Codex tidak mengembalikan ringkasan/exit code setelah kasus terakhir. Jalankan ulang perintah di atas dari PowerShell untuk bukti exit code akhir pasca-override.

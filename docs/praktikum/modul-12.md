@@ -36,7 +36,7 @@ Pengujian otomatis GudangKu dibagi ke tiga lapisan sesuai piramida pengujian aga
   - Memuat `PemWeb/.env.test`, `workers: 1`, `fullyParallel: false`, reporter `list` dan `html`.
   - Project `setup` (`e2e/auth.setup.ts`) login sekali untuk `pengguna1`, `pengguna2`, dan `admin` lalu menyimpan cookie ke `playwright/.auth/<akun>.json` (`storageState`).
   - Project `chromium` bergantung pada `setup`. Uji tanpa login memakai `storageState: { cookies: [], origins: [] }`.
-  - Script `e2e` menjalankan migrasi, seed, dan build melalui helper yang memuat serta memvalidasi `PemWeb/.env.test`; setelah itu Playwright menjalankan Next secara langsung pada port `3100`. Dengan demikian build dan E2E memakai database `produk_uji`, terpisah dari server development `3000`.
+  - Script `e2e` menjalankan migrasi, seed, dan build melalui helper yang memuat serta memvalidasi `PemWeb/.env.test`; setelah itu Playwright menjalankan Next secara langsung pada port `3101`. Dengan demikian build dan E2E memakai database `produk_uji`, terpisah dari server development `3000`.
 - **Perlindungan Git (`.gitignore`):** mengecualikan `.env.test`, `coverage/`, `.vitest/`, `test-results/`, `playwright-report/`, dan `playwright/.auth/`.
 - **Perubahan skema Zod (`PemWeb/lib/skema.ts`):** `skemaProdukDasar` diubah ke `z.strictObject` agar payload JSON API (`POST`/`PATCH`) menolak field tambahan seperti `pemilikId` (mass assignment). `skemaBarang` tetap `z.object` agar field internal Next.js Server Action pada `FormData` tidak tertolak.
 

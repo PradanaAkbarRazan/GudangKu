@@ -1,0 +1,14 @@
+Perintah aktual (19 Desember 2026):
+
+```text
+npx --yes @redocly/cli lint docs/api/openapi.yaml
+validating docs\api\openapi.yaml...
+Operation must have at least one 4XX response.
+Location: GET /api/v1/cuaca responses
+Warning: operation-4xx-response
+docs\api\openapi.yaml: validated
+Your API description is valid.
+You have 1 warning.
+```
+
+Warning dipertahankan karena endpoint cuaca tidak menerima input pengguna yang dapat menghasilkan 4XX; kontrak yang diimplementasikan mengembalikan 200 saat data tersedia atau 503 saat layanan cuaca gagal. Tidak menambahkan respons 4XX yang tidak sesuai perilaku API.

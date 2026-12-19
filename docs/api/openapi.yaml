@@ -4,6 +4,9 @@ info:
   title: GudangKu REST API
   version: 1.0.0
   description: RESTful API untuk pengelolaan produk dan riwayat stok GudangKu.
+  license:
+    name: ISC
+    identifier: ISC
 
 servers:
   - url: http://127.0.0.1:3000
@@ -50,6 +53,12 @@ paths:
           description: Filter berdasarkan kategori
           schema:
             $ref: "#/components/schemas/Kategori"
+        - name: q
+          in: query
+          description: Pencarian nama barang, maksimum 50 karakter
+          schema:
+            type: string
+            maxLength: 50
       responses:
         "200":
           description: Daftar barang berhasil diambil
@@ -106,6 +115,7 @@ paths:
       tags:
         - Barang
       summary: Mendapatkan detail barang
+      description: Hanya barang yang tersedia untuk katalog publik yang dapat dilihat. Barang lain merespons 404.
       operationId: ambilDetailBarang
       responses:
         "200":
@@ -251,7 +261,7 @@ paths:
     get:
       tags:
         - Layanan Eksternal
-      summary: Mendapatkan suhu terkini sekitar kampus
+      summary: Mendapatkan suhu terkini area GudangKu
       operationId: ambilCuaca
       responses:
         "200":

@@ -3,7 +3,7 @@ import { config } from "dotenv";
 import path from "node:path";
 
 config({ path: path.resolve(__dirname, "PemWeb/.env.test") });
-const PORT = 3100;
+const PORT = 3101;
 
 export default defineConfig({
   testDir: "./e2e",

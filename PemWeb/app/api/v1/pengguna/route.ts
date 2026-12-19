@@ -12,9 +12,16 @@ export async function GET() {
     return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
   }
 
-  const data = await prisma.user.findMany({
-    select: { id: true, name: true, email: true, role: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return Response.json({ data });
+  try {
+    const data = await prisma.user.findMany({
+      select: { id: true, name: true, email: true, role: true },
+      orderBy: { createdAt: "asc" },
+    });
+    return Response.json({ data });
+  } catch (error) {
+    console.error("GET /api/v1/pengguna gagal:", error);
+    return problem(500, "Internal Server Error", {
+      detail: "Gagal mengambil daftar pengguna.",
+    });
+  }
 }

@@ -31,8 +31,8 @@ export async function GET(
   }
 
   try {
-    const produk = await prisma.produk.findUnique({
-      where: { id },
+    const produk = await prisma.produk.findFirst({
+      where: { id, tersedia: true },
       omit: { pemilikId: true },
     });
 
