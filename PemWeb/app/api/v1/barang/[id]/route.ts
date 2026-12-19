@@ -57,8 +57,12 @@ export async function PATCH(
   { params }: KonteksRoute
 ) {
   const pengguna = await ambilSesi();
-  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  if (!pengguna) {
+    catatKejadian("akses_ditolak", { rute: "PATCH /api/v1/barang/[id]", status: 401 });
+    return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  }
   if (!boleh(pengguna, "produk:ubah-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    catatKejadian("akses_ditolak", { rute: "PATCH /api/v1/barang/[id]", status: 403 });
     return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
   }
 
@@ -71,18 +75,24 @@ export async function PATCH(
   }
 
   const body = await bacaJson(request);
-  if (!body.ok) return body.res;
+  if (!body.ok) {
+    catatKejadian("input_ditolak", { rute: "PATCH /api/v1/barang/[id]", alasan: "json_tidak_valid" });
+    return body.res;
+  }
 
   const hasil = skemaProdukUbah.safeParse(body.data);
-  if (!hasil.success) return galatValidasi(hasil.error);
+  if (!hasil.success) {
+    catatKejadian("input_ditolak", { rute: "PATCH /api/v1/barang/[id]", alasan: "skema_tidak_valid" });
+    return galatValidasi(hasil.error);
+  }
 
   try {
     const hasilUbah = await ubahProdukMilik(pengguna, id, hasil.data);
     if (hasilUbah.count === 0) {
       catatKejadian("akses_ditolak", {
-        userId: pengguna.id,
-        itemId: id,
         rute: "PATCH /api/v1/barang/[id]",
+        status: 404,
+        alasan: "objek_tidak_ada_atau_bukan_milik",
       });
       return problem(404, "Not Found", { detail: "Barang tidak ditemukan." });
     }
@@ -119,8 +129,12 @@ export async function DELETE(
   { params }: KonteksRoute
 ) {
   const pengguna = await ambilSesi();
-  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  if (!pengguna) {
+    catatKejadian("akses_ditolak", { rute: "DELETE /api/v1/barang/[id]", status: 401 });
+    return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  }
   if (!boleh(pengguna, "produk:hapus-milik") && !boleh(pengguna, "produk:kelola-semua")) {
+    catatKejadian("akses_ditolak", { rute: "DELETE /api/v1/barang/[id]", status: 403 });
     return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
   }
 

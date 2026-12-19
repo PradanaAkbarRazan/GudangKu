@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: produk_test
+      POSTGRES_USER: gudangku
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run init.mjs first}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gudangku -d produk_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  security-log:
+    image: node:24-alpine
+    restart: unless-stopped
+    command: ["node", "/app/collector.mjs"]
+    environment:
+      LOG_INGEST_TOKEN: ${LOG_INGEST_TOKEN:?run init.mjs first}
+      LOG_FILE: /data/security-clean.ndjson
+    volumes:
+      - ./collector.mjs:/app/collector.mjs:ro
+      - ../../.lab/security-logs:/data
+    networks: [observability]
+
+  app:
+    build:
+      context: ../../PemWeb
+      args:
+        DATABASE_URL: postgresql://gudangku:${POSTGRES_PASSWORD:?run init.mjs first}@db:5432/produk_test?schema=public
+    restart: unless-stopped
+    env_file:
+      - ../../.lab/kks-security.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://gudangku:${POSTGRES_PASSWORD:?run init.mjs first}@db:5432/produk_test?schema=public
+      BETTER_AUTH_URL: https://localhost
+      SECURITY_LOG_URL: http://security-log:8080/events
+      SECURITY_LOG_TOKEN: ${LOG_INGEST_TOKEN:?run init.mjs first}
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    depends_on:
+      db: { condition: service_healthy }
+      security-log: { condition: service_started }
+    networks: [frontend, database, observability]
+
+  proxy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    networks: [frontend]
+
+networks:
+  frontend: {}
+  database:
+    internal: true
+  observability:
+    internal: true
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}

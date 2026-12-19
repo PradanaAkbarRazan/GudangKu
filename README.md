@@ -16,6 +16,7 @@ GudangKu adalah aplikasi inventori untuk toko kecil dan UMKM. Aplikasi ini mener
 - `PemWeb/`: Next.js App Router, React, TypeScript, Tailwind CSS, Prisma, PostgreSQL, dan Better Auth.
 - `docs/api/openapi.yaml`: kontrak REST API.
 - `docs/keamanan.md`: matriks akses, risiko OWASP Top 10:2025, bukti kontrol, keterbatasan, dan risiko residual.
+- `security/tugas-3-kks.md`: kontrol jaringan/data, prosedur bukti restore, deteksi, dan respons insiden KKS.
 - `tests/`, `PemWeb/**/*.test.ts`, dan `e2e/`: Vitest untuk unit/integrasi dan Playwright untuk alur browser.
 - `Kriptografi/` dan `security/`: artefak proyek mata kuliah terkait di repository yang sama.
 

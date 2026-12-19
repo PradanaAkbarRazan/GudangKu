@@ -1,0 +1,24 @@
+Status Windows Time sesudah Start-Service dan w32tm /resync:
+The computer did not resync because no time data was available.
+Leap Indicator: 3 (not synchronized)
+Stratum: 0 (unspecified)
+Source: time.windows.com,0x9
+Last Successful Sync Time: 20/12/2026 02:35:47 (status field; current resync did not succeed)
+
+Konektivitas NTP (w32tm /stripchart, UDP 123):
+time.windows.com [52.148.114.188:123] -> 0x800705B4 timeout (4 samples)
+time.google.com -> 0x800705B4 timeout (1 sample)
+time.cloudflare.com -> 0x800705B4 timeout (1 sample)
+
+Uji ulang sesudah laptop tersambung ke hotspot:
+Sending resync command to local computer
+The command completed successfully.
+Leap Indicator: 0 (no warning)
+Stratum: 5 (secondary reference - syncd by (S)NTP)
+Root Delay: 0.0213732s
+Root Dispersion: 7.7785333s
+ReferenceId: 0x349472BC (source IP: 52.148.114.188)
+Last Successful Sync Time: 20/12/2026 02:38:58
+Source: time.windows.com,0x9
+
+Kesimpulan akhir: sinkronisasi waktu BERHASIL setelah pindah ke hotspot. Status output disimpan di waktu-host.txt.

@@ -6,7 +6,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import argon2 from "argon2";
 
 import { prisma } from "@/lib/prisma";
-import { catatKejadian, samarkanEmail } from "@/lib/log-keamanan";
+import { catatKejadian } from "@/lib/log-keamanan";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -45,9 +45,7 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-in/email") return;
       if (ctx.context.returned instanceof APIError) {
-        const email = String(ctx.body?.email ?? "");
         catatKejadian("login_gagal", {
-          email: samarkanEmail(email),
           rute: ctx.path,
         });
       }

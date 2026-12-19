@@ -1,7 +1,9 @@
-# Keamanan Komputasi dan Siber
+# Keamanan GudangKu
 
-Folder ini digunakan untuk artefak keamanan GudangKu.
+Artefak threat modeling dan tugas keamanan komputasi disimpan di sini.
 
-Tugas 1 berfokus pada threat modeling dan analisis risiko produk, mencakup inventaris aset, diagram arsitektur dan trust boundary, identifikasi ancaman menggunakan STRIDE, lima risiko prioritas, serta rencana kontrol keamanan.
+- [Tugas 1](risk-register.md): inventaris, trust boundary, ancaman, dan risiko awal.
+- [Tugas 3 Pekan 9–13](tugas-3-kks.md): kontrol jaringan/data, bukti uji, logging/deteksi, dan respons insiden.
+- [Lab lokal terisolasi](lab/README.md): Compose untuk reverse proxy, aplikasi, PostgreSQL, dan penerima log.
 
-Artefak dan penanda milestone akan disusun sesuai instruksi tugas.
+Lab menggunakan data sintetis. Rahasia runtime berada di `.lab/kks-security.env`, yang diabaikan Git.
