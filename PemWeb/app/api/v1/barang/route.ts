@@ -1,6 +1,7 @@
 
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { revalidateTag } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import {
@@ -130,6 +131,8 @@ export async function POST(request: Request) {
       },
       omit: { pemilikId: true },
     });
+
+    revalidateTag("katalog-produk", "max");
 
     return Response.json(produk, {
       status: 201,

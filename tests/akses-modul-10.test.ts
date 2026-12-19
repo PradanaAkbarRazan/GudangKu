@@ -9,7 +9,7 @@ import { A, ADMIN, B, bersihkanDataUji, buatDataUji } from "./data-uji";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/dal", () => ({ ambilSesi: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const sebagai = (pengguna: Pengguna | null) =>

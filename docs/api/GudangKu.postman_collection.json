@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "GudangKu REST API",
+    "description": "Koleksi uji API GudangKu, termasuk endpoint cuaca Modul 9.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "barangId", "value": "ganti-dengan-cuid" },
+    { "key": "sessionCookie", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Barang",
+      "item": [
+        { "name": "Daftar barang", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/barang" } },
+        { "name": "Buat barang", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "better-auth.session_token={{sessionCookie}}" }], "body": { "mode": "raw", "raw": "{\n  \"nama\": \"Barang uji Postman\",\n  \"kategori\": \"Makanan\",\n  \"stok\": 12,\n  \"stokMinimum\": 2,\n  \"satuan\": \"pcs\"\n}" }, "url": "{{baseUrl}}/api/v1/barang" } },
+        { "name": "Detail barang", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/barang/{{barangId}}" } },
+        { "name": "Ubah barang", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "better-auth.session_token={{sessionCookie}}" }], "body": { "mode": "raw", "raw": "{\n  \"stok\": 13\n}" }, "url": "{{baseUrl}}/api/v1/barang/{{barangId}}" } },
+        { "name": "Hapus barang", "request": { "method": "DELETE", "header": [{ "key": "Cookie", "value": "better-auth.session_token={{sessionCookie}}" }], "url": "{{baseUrl}}/api/v1/barang/{{barangId}}" } },
+        { "name": "Riwayat stok", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "better-auth.session_token={{sessionCookie}}" }], "url": "{{baseUrl}}/api/v1/barang/{{barangId}}/riwayat-stok" } }
+      ]
+    },
+    {
+      "name": "Layanan Eksternal",
+      "item": [
+        { "name": "Cuaca sekitar kampus", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/cuaca" } }
+      ]
+    }
+  ]
+}

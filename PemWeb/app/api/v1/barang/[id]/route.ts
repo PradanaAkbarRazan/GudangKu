@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   bacaId,
@@ -85,6 +86,7 @@ export async function PATCH(
       });
       return problem(404, "Not Found", { detail: "Barang tidak ditemukan." });
     }
+    revalidateTag("katalog-produk", "max");
     const produk = await cariProdukMilik(pengguna, id);
     return Response.json(produk);
   } catch (error) {
@@ -150,6 +152,8 @@ export async function DELETE(
     }
 
     await hapusProdukMilik(pengguna, id);
+
+    revalidateTag("katalog-produk", "max");
 
     return new Response(null, { status: 204 });
   } catch (error) {

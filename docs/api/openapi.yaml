@@ -18,6 +18,8 @@ tags:
     description: Riwayat pergerakan stok barang
   - name: Pengguna
     description: Operasi ADMIN untuk data pengguna
+  - name: Layanan Eksternal
+    description: Data cuaca dari layanan Open-Meteo
 
 paths:
 
@@ -244,6 +246,39 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/InternalServerError"
+
+  /api/v1/cuaca:
+    get:
+      tags:
+        - Layanan Eksternal
+      summary: Mendapatkan suhu terkini sekitar kampus
+      operationId: ambilCuaca
+      responses:
+        "200":
+          description: Data suhu tersedia
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [suhuC, waktu]
+                properties:
+                  suhuC:
+                    type: number
+                    example: 31.2
+                  waktu:
+                    type: string
+                    example: "2026-10-16T15:30"
+        "503":
+          description: Layanan cuaca tidak dapat dihubungi atau respons tidak valid
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 
 components:
   securitySchemes:
