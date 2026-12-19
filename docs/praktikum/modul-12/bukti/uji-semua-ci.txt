@@ -1,0 +1,157 @@
+PS C:\GudangKu> cd C:\GudangKu
+>> $env:CI = "1"
+>> npm run uji:semua
+>> $hasil = $LASTEXITCODE
+>> Remove-Item Env:CI
+>> "EXIT_CODE=$hasil"
+
+> gudangku@1.0.0 uji:semua
+> npm --prefix PemWeb run lint && npm --prefix PemWeb exec -- tsc --noEmit && npm run test:cakupan && npm run e2e
+
+
+> gudangku-next@0.1.0 lint
+> eslint
+
+
+> gudangku@1.0.0 test:cakupan
+> vitest run --coverage
+
+
+ RUN  v5.0.3 C:/GudangKu
+      Coverage enabled with v8
+
+ ✓  unit  PemWeb/lib/otorisasi.test.ts (14 tests) 14ms
+ ✓  unit  Kriptografi/tests/signature.test.ts (4 tests) 19ms
+ ✓  unit  PemWeb/lib/skema.test.ts (16 tests) 36ms
+ ✓  unit  tests/eksternal/cuaca.test.ts (4 tests) 81ms
+ ✓  unit  tests/api/cuaca.test.ts (2 tests) 54ms
+ ✓  unit  PemWeb/app/barang/actions.test.ts (15 tests) 44ms
+ ✓  unit  tests/api/barang-idor.test.ts (2 tests) 41ms
+ ✓  integrasi  tests/api/modul-09.test.ts (10 tests) 639ms
+   ✓ GET /api/v1/barang (2)
+     ✓ 200 mengembalikan katalog 428ms
+ ✓  integrasi  tests/akses-modul-10.test.ts (10 tests) 474ms
+ ✓  integrasi  tests/integrasi/dal-produk.test.ts (4 tests) 315ms
+
+ Test Files  10 passed (10)
+      Tests  81 passed (81)
+   Start at  19:28:03
+   Duration  4.24s (import 46%, tests 28%, transform 18%, worker 7%)
+
+ % Coverage report from v8
+---------------|---------|----------|---------|---------|---------------------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s               
+---------------|---------|----------|---------|---------|---------------------------------
+All files      |   85.84 |     64.1 |     100 |   87.37 |                                 
+ app/barang    |   82.55 |    63.15 |     100 |   84.33 |                                 
+  actions.ts   |   82.55 |    63.15 |     100 |   84.33 | 138-140,161,222-224,256,269-288 
+ lib           |     100 |      100 |     100 |     100 |                                 
+  otorisasi.ts |     100 |      100 |     100 |     100 |                                 
+  skema.ts     |     100 |      100 |     100 |     100 |                                 
+ lib/layanan   |     100 |      100 |     100 |     100 |                                 
+  produk.ts    |     100 |      100 |     100 |     100 |                                 
+---------------|---------|----------|---------|---------|---------------------------------
+
+> gudangku@1.0.0 e2e
+> npm run db:uji && npm --prefix PemWeb run build && node node_modules/@playwright/test/cli.js test
+
+
+> gudangku@1.0.0 db:uji
+> node PemWeb/scripts/migrasi-db-uji.mjs && node PemWeb/scripts/seed-db-uji.mjs
+
+◇ injected env (1) from PemWeb\.env.test
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "produk_uji", schema "public" at "localhost:5432"
+
+4 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+◇ injected env (1) from PemWeb\.env.test
+◇ injected env (1) from .env.test
+2026-12-19T12:28:12.575Z WARN [Better Auth]: [better-auth] Base URL is not set. Set the baseURL option or BETTER_AUTH_URL env, or use a dynamic baseURL with allowedHosts for multi-host setups. Without it the origin is derived from the incoming request, and callbacks and redirects may not work correctly.
+Seed uji E2E selesai: 3 akun sintetis dan 2 produk uji.
+
+> gudangku-next@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local, .env
+✓ Running next.config.ts took 208ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ✓ agentFeedback
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.2s
+✓ Finished TypeScript in 6.1s    
+✓ Collecting page data using 11 workers in 3.1s    
+cuaca: gagal Error
+cuaca: gagal Error
+cuaca: gagal Error
+✓ Generating static pages using 11 workers (15/15) in 5.9s
+✓ Finalizing page optimization in 87ms    
+
+Route (app)                           Revalidate  Expire
+┌ ◐ /
+├ ◐ /_not-found
+├ ƒ /api/auth/[...all]
+├ ƒ /api/v1/barang
+├ ƒ /api/v1/barang/[id]
+├ ƒ /api/v1/barang/[id]/riwayat-stok
+├ ƒ /api/v1/cuaca
+├ ƒ /api/v1/pengguna
+├ ◐ /barang
+├   /barang/[id]
+│ └ ◐ /barang/[id]
+├   /barang/[id]/edit
+│ └ ◐ /barang/[id]/edit
+├ ◐ /barang/tambah
+├ ◐ /daftar
+├ ◐ /katalog                                  1h      1d
+├ ◐ /masuk
+├ ◐ /tentang
+└ ◐ /transaksi
+
+
+ƒ Proxy (Middleware)
+
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+◇ injected env (1) from PemWeb\.env.test
+
+Running 9 tests using 1 worker
+
+◇ injected env (0) from PemWeb\.env.test
+  ✓  1 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai pengguna1 (2.3s)
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+  ✓  2 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai pengguna2 (549ms)
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+  ✓  3 [setup] › e2e\auth.setup.ts:7:3 › masuk sebagai admin (494ms)
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+◇ injected env (0) from PemWeb\.env.test
+  ✓  4 [chromium] › e2e\akses.spec.ts:8:3 › tanpa login › halaman tambah barang dialihkan ke /masuk (250ms)
+  ✓  5 [chromium] › e2e\akses.spec.ts:13:3 › tanpa login › POST /api/v1/barang ditolak 401 (193ms)
+  ✓  6 [chromium] › e2e\akses.spec.ts:30:3 › sebagai pengguna1 › peran salah: GET /api/v1/pengguna ditolak 403 (142ms)
+  ✓  7 …ts:36:3 › sebagai pengguna1 › objek milik pengguna2: DELETE /api/v1/barang/{id} ditolak 404 tanpa data (111ms)
+  ✓  8 …um] › e2e\akses.spec.ts:50:3 › sebagai admin (kontrol positif) › GET /api/v1/pengguna mengembalikan 200 (82ms)
+  ✓  9 [chromium] › e2e\barang.spec.ts:5:1 › pengguna menambah barang dan melihatnya di katalog (2.8s)
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+[WebServer] cuaca: gagal Error
+
+  9 passed (10.9s)
+EXIT_CODE=0
+PS C:\GudangKu> 

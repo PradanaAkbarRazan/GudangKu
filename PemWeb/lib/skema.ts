@@ -71,7 +71,7 @@ export const SATUAN_API = [
   "botol",
 ] as const;
 
-const skemaProdukDasar = z.object({
+const skemaProdukDasar = z.strictObject({
   nama: z.string().trim().min(3).max(80),
 
   kategori: z.enum(KATEGORI_API, {

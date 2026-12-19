@@ -7,9 +7,15 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:run": "vitest run"
-},
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integrasi": "vitest run --project integrasi",
+    "test:cakupan": "vitest run --coverage",
+    "db:uji": "node PemWeb/scripts/migrasi-db-uji.mjs && node PemWeb/scripts/seed-db-uji.mjs",
+    "e2e": "npm run db:uji && node PemWeb/scripts/build-db-uji.mjs && node node_modules/@playwright/test/cli.js test",
+    "uji:semua": "npm --prefix PemWeb run lint && npm --prefix PemWeb exec -- tsc --noEmit && npm run test:cakupan && npm run e2e"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PradanaAkbarRazan/GudangKu.git"
@@ -23,7 +29,11 @@
   },
   "homepage": "https://github.com/PradanaAkbarRazan/GudangKu#readme",
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.4",
+    "@vitest/coverage-v8": "^5.0.3",
+    "dotenv": "^18.0.10",
+    "dotenv-cli": "^11.1.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   }
