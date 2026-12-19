@@ -12,6 +12,6 @@ for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
   process.env[key] = value;
 }
 
-if (!process.env.DATABASE_URL?.includes("produk_test")) {
-  throw new Error("Uji Modul 10 hanya boleh memakai basis data produk_test.");
+if (!process.env.DATABASE_URL?.includes("_uji")) {
+  throw new Error("Pengujian integrasi hanya boleh memakai basis data dengan nama yang memuat _uji.");
 }

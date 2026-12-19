@@ -36,7 +36,7 @@ Proxy GudangKu memeriksa cookie sesi hanya untuk pengalihan optimistik. Cookie d
 |---|---|---|
 | IDOR: mengganti ID barang pada URL/form tersembunyi untuk membaca, mengubah, atau menghapus milik orang lain | A01 Broken Access Control | Query mutasi dan daftar menyertakan `pemilikId` melalui `cakupanProduk`; ADMIN menjadi satu-satunya role yang dapat melewati cakupan. Uji IDOR mengharapkan 404 dan memastikan data tetap ada. |
 | Eskalasi role: mengirim `role=ADMIN` saat pendaftaran atau mengubah field role dari klien | A01 Broken Access Control | `role` Better Auth memakai `input: false`; Server Action hanya mengirim nama/email/kata sandi. Promosi admin hanya melalui skrip server. Injeksi sudah diuji dan role tetap `PENGGUNA`. |
-| Credential stuffing/brute force dan sesi yang tidak dikelola benar | A07 Authentication Failures | Better Auth mengelola sesi server-side, cookie HttpOnly, hashing scrypt, pesan masuk netral, batas kata sandi 8–128, dan logout mencabut sesi. **Rate limit belum dikonfigurasi**, sehingga pengendalian percobaan masuk otomatis masih menjadi tindak lanjut keamanan. |
+| Credential stuffing/brute force dan sesi yang tidak dikelola benar | A07 Authentication Failures | Better Auth mengelola sesi server-side, cookie HttpOnly, hashing scrypt, pesan masuk netral, batas kata sandi 8–128 karakter, dan logout untuk mencabut sesi. Rate limiting aktif pada endpoint `/sign-in/email` dengan batas 5 percobaan per 60 detik. Pengujian menunjukkan percobaan yang melebihi batas mendapatkan HTTP 429. Keterbatasannya, limiter bawaan menggunakan penyimpanan memori sehingga penerapan multi-instance memerlukan penyimpanan rate limit bersama. |
 
 Kategori A01 mencakup kegagalan kepemilikan objek dan kenaikan hak; A07 mencakup brute force, credential stuffing, penyimpanan kata sandi lemah, serta sesi yang tidak dicabut dengan benar. Rujukan: [OWASP A01:2025](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/) dan [OWASP A07:2025](https://top10.owasp.org/2025/A07_2025-Authentication_Failures/).
 
@@ -57,3 +57,10 @@ GudangKu memilih Better Auth 1.7.30 karena (1) menyediakan alur email/kata sandi
 | A09 Security Logging & Alerting Failures | Kejadian gagal login dan akses ditolak ditulis sebagai JSON satu baris; email disamarkan, kata sandi/cookie/token tidak dicatat. | [`a09-sebelum.txt`](praktikum/modul-11/bukti/a09-sebelum.txt): belum ada event JSON aplikasi. | [`a09-sesudah.txt`](praktikum/modul-11/bukti/a09-sesudah.txt): `login_gagal` dan `akses_ditolak`. | Ditutup untuk dua kejadian yang diuji. |
 
 Laporan audit A03 pascaperbaikan tetap berexit code 1 karena advisory `effect` yang ditransitif melalui Prisma. Temuan, keputusan tidak menurunkan Prisma mayor, dan rencana tindak lanjut dicatat terbuka; kategori lain yang diuji tidak bergantung pada klaim bahwa audit dependensi bersih.
+
+## Verifikasi Pengujian Modul 12
+
+- Unit test: 57/57 lulus; integration test: 24/24 lulus menggunakan database sintetis terpisah `produk_uji`.
+- E2E mencakup akses tanpa login (redirect/401), peran salah (403), IDOR pengguna lain (404), kontrol positif ADMIN (200), dan alur tambah barang. Kesembilan kasus lulus; `CI=1 npm run uji:semua` berakhir dengan `EXIT_CODE=0`.
+- Build yang dijalankan sebelum E2E juga memakai `PemWeb/.env.test`; guard menolak database yang tidak memuat `_uji`, termasuk pada migrasi dan seed.
+- Audit produksi tetap berexit code 1 karena tiga temuan high transitif `effect` melalui Prisma; audit root juga melaporkan satu critical pada Vite dev dependency. Tidak menjalankan `npm audit fix --force` karena opsi yang dilaporkan menurunkan Prisma lintas major. Rincian dan keluaran audit ada di [`docs/bukti/audit-modul-12.txt`](bukti/audit-modul-12.txt) dan [`docs/praktikum/modul-12.md`](praktikum/modul-12.md).
