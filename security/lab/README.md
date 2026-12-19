@@ -23,6 +23,8 @@ Uji redirect, header HTTPS, dan negosiasi TLS dapat diringkas dengan satu perint
 
 Implementasi perintah restore disediakan pada `backup-restore.mjs`. Jalankan `node security/lab/backup-restore.mjs` setelah stack sehat. Skrip menolak target selain database lab, membuat dump PostgreSQL, mengenkripsinya dengan AES-256-GCM memakai kunci lab, lalu membuat database pemulihan unik dan memverifikasi tabel Prisma serta produk/riwayat sintetis. Keluaran dan waktu aktual ditulis ke `.lab/evidence/restore-*.txt`; jangan salin file rahasia.
 
+Untuk mengulang simulasi lengkap dan mengukur RTO dari alert DET-01 sampai restore terverifikasi, jalankan `node security/lab/simulasi-rto-ulang.mjs`. Skrip memulai Compose lab, menunggu app/collector siap, mereset hanya penghitung deteksi sementara (log persistent tetap utuh), menjalankan skenario sintetis, membaca alert dari NDJSON collector, lalu memulihkan hanya `produk_test` ke database unik. Bukti ditulis ke `security/evidence/rto-simulasi-ulang-*.txt`; hasil awal yang melewati target tetap dipertahankan untuk perbandingan.
+
 ## Batas lab
 
 Caddy memakai CA internal untuk demonstrasi TLS, bukan sertifikat publik. Caddyfile membatasi TLS ke 1.2/1.3; bila klien tidak mendukung TLS 1.1, probe negatifnya tidak membuktikan penolakan server. Buka `https://localhost` dan terima peringatan sertifikat hanya di lab lokal bila root CA belum dipercaya. Jangan gunakan konfigurasi ini sebagai deployment publik tanpa domain, sertifikat CA publik, secrets manager, backup off-host, firewall host, serta monitoring operasional.

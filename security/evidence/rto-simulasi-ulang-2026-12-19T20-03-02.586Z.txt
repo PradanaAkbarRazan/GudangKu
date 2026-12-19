@@ -1,0 +1,31 @@
+Simulasi ulang RTO: alert sintetis sampai restore terverifikasi
+Mulai prosedur UTC: 2026-12-19T20:02:45.694Z
+=== Pemicu deteksi ===
+DET-01 login gagal: HTTP 403
+DET-01 login gagal: HTTP 403
+DET-01 login gagal: HTTP 403
+DET-01 login gagal: HTTP 403
+DET-01 login gagal: HTTP 403
+DET-02 akses tanpa sesi: HTTP 401
+DET-02 akses tanpa sesi: HTTP 401
+DET-02 akses tanpa sesi: HTTP 401
+DET-02 akses tanpa sesi: HTTP 401
+DET-02 akses tanpa sesi: HTTP 401
+DET-03 kueri tidak valid: HTTP 400
+DET-03 kueri tidak valid: HTTP 400
+DET-03 kueri tidak valid: HTTP 400
+Synthetic requests completed; classify each resulting alert from the central log before recording TP/FP.
+Alert DET-01 UTC: 2026-12-19T20:02:56.686Z
+=== Backup dan pemulihan ===
+Mulai UTC: 2026-12-19T20:02:58.805Z
+Selesai UTC: 2026-12-19T20:03:02.242Z
+Target sumber: produk_test (Compose lab)
+Target pemulihan: restore_test_1797710579549
+Dump terenkripsi (bytes): 14282
+Tabel publik terverifikasi: 7
+Produk sintetis terverifikasi: 3
+Riwayat sintetis terverifikasi: 4
+Durasi pemulihan terukur: 2692 ms
+Hasil: BERHASIL
+Durasi RTO alert-ke-restore terverifikasi: 5.556 detik
+Target ≤300 detik: TERCAPAI
