@@ -4,7 +4,7 @@ Taruh output asli (tanpa rahasia/data akun) di sini. Jangan menyalin output cont
 
 ## Bukti terminal yang harus dikumpulkan
 
-Jalankan dari perangkat klien lain pada Wi-Fi yang sama (misalnya ponsel Android dengan Nmap), ganti `IP_KOMPUTER_LAB` dengan alamat Wi-Fi mesin yang menjalankan Compose. Jangan scan dari laptop lab itu sendiri: hasilnya tidak membuktikan firewall inbound. Hasil aktual ada di `nmap-phone-sesudah.txt` (80/443 open; 3000/5432 filtered):
+Jalankan dari perangkat klien lain pada Wi-Fi yang sama (misalnya ponsel Android dengan Nmap), ganti `IP_KOMPUTER_LAB` dengan alamat Wi-Fi mesin yang menjalankan Compose. Jangan scan dari laptop lab itu sendiri: hasilnya tidak membuktikan firewall inbound. Hasil terkini ada di `nmap-phone-final.txt` (80/443 open; 3000/5432 filtered; TLS 1.3 cipher grade A). Scan awal pada alamat lama tersimpan di `nmap-phone-sesudah.txt`.
 
 ```powershell
 nmap -Pn -sT -p 80,443,3000,5432 IP_KOMPUTER_LAB | Tee-Object security/evidence/nmap-sesudah.txt
@@ -49,5 +49,7 @@ powershell -ExecutionPolicy Bypass -File security/lab/Test-GitSecrets.ps1
 Untuk full history, pemilik repository harus lebih dulu memastikan seluruh branch/tag sudah diambil secara manual. Hasil aktual saat penyusunan dokumen: 30 commit/4,45 MB, `no leaks found`, pada `gitleaks-console.txt`; report redacted ada di `gitleaks-full-history.json`. Jangan simpan atau tempel nilai secret yang mungkin ditemukan; cabut/rotasi sebelum membersihkan riwayat.
 
 Sinkronisasi waktu aktual berhasil setelah laptop terhubung ke hotspot. Status `w32tm` ada di `waktu-host.txt`; kegagalan jaringan awal dan keberhasilan akhir dicatat di `waktu-host-diagnosis.txt`.
+
+Simulasi RTO awal melewati target; uji ulang berbantuan skrip berhasil 5,556 detik dari alert DET-01 sampai restore terverifikasi. Output aktual tersimpan di `rto-simulasi-ulang-2026-12-19T20-03-02.586Z.txt`. Uji ulang mengukur jalur otomatis lab; RTO respons manual belum tervalidasi.
 
 Untuk uji deteksi dan pemulihan, ikuti `security/lab/README.md`. Simpan keluaran alert aktual di `alerts-simulasi.txt`; skrip restore menghasilkan catatan waktu aktual pada `.lab/evidence/`. Salin hanya catatan restore tersebut ke sini setelah memeriksa tidak ada rahasia.

@@ -37,10 +37,11 @@
 | 2026-12-19T17:30:31.333Z | DET-01, 5 login gagal/5 menit | Skrip uji yang disetujui; alert cocok dengan ambang | HTTP 403 pada 5 permintaan; tidak ada autentikasi berhasil yang diuji. |
 | 2026-12-19T17:30:31.404Z–17:30:31.432Z | DET-02 (5 penolakan) dan DET-03 (3 input invalid) | Aktivitas berasal dari simulasi; tidak ada perubahan data yang diminta | Respons 401/400; alert muncul di collector terpusat. |
 | 2026-12-19T17:37:35.847Z–17:37:39.731Z | Backup/restore DB lab dan validasi data sintetis | Pulihkan ke DB disposable dan verifikasi baris sintetis | Berhasil: 7 tabel, 3 produk, 4 riwayat; operasi restore terukur 3.031 ms. |
+| 2026-12-19T20:02:56.686Z–20:03:02.242Z | Uji ulang berbantuan skrip: DET-01 sampai pemulihan terverifikasi | Collector di-reset hanya pada penghitung sementara; log persistent dipertahankan. Skrip menunggu alert baru lalu memulihkan DB lab ke target disposable. | Berhasil: 5,556 detik dari alert ke verifikasi restore (target ≤5 menit tercapai); 7 tabel, 3 produk, 4 riwayat. Bukti: `security/evidence/rto-simulasi-ulang-2026-12-19T20-03-02.586Z.txt`. |
 
 ### AAR (after-action review)
 
 - Dampak simulasi sejauh ini: permintaan ditolak; belum ada operasi perubahan data pada skenario ini.
-- RTO ≤5 menit dari alert ke pemulihan: **tidak tercapai**; aktual 7 menit 8,398 detik. Tahap restore DB sendiri 3,031 ms.
+- RTO ≤5 menit: uji awal **tidak tercapai** (7 menit 8,398 detik); uji ulang berbantuan skrip **tercapai** (5,556 detik). Uji ulang menunjukkan restore teknis cepat setelah alert, tetapi waktu respons manual belum tervalidasi.
 - RPO ≤24 jam: snapshot tersedia, tetapi backup berkala belum dikonfigurasi; target operasional belum terbukti.
-- Perbaikan: siapkan prosedur triase/restore satu halaman dan latihan terjadwal agar keputusan pemulihan lebih cepat; ukur ulang RTO pada tabletop berikutnya. Owner: pemilik aplikasi. Tenggat: sebelum demonstrasi akhir.
+- Perbaikan: pertahankan urutan triase/restore otomatis untuk lab; tabletop berikutnya harus melibatkan operator manual dan mengukur waktu keputusan/containment secara terpisah. Jadwalkan backup berkala agar RPO operasional juga terbukti. Owner: pemilik aplikasi. Tenggat: sebelum demonstrasi akhir.

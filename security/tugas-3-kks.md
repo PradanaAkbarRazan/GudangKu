@@ -12,8 +12,8 @@
 
 | Uji | Hasil sebelum perubahan | Hasil setelah perubahan |
 |---|---|---|
-| Port terbuka dari perangkat lain di Wi-Fi: 3000 dan 5432 | **BELUM DIUKUR**; audit kode tidak menemukan aturan firewall/deployment yang dapat membuktikan batas jaringan. | **LULUS dari klien Wi-Fi**: Android Nmap 7.993 melaporkan 80/443 `open`, 3000/5432 `filtered` pada `192.168.90.10`. Output aktual: `security/evidence/nmap-phone-sesudah.txt`. Scan Docker bridge lokal sebelumnya melihat PostgreSQL 5432 `open`; listener host masih ada, sehingga akses lokal/bridge menjadi risiko residual dan tidak diklaim tertutup. |
-| TLS 1.2 dan 1.3 | Belum ada konfigurasi TLS/reverse proxy dalam repository sebelum tugas ini. | **TLS 1.2 dan 1.3 BERHASIL** pada uji aktual; Caddy membatasi protokol ke TLS 1.2/1.3. Probe TLS 1.1 dari container berhenti di sisi klien (`no protocols available`), jadi hasil itu tidak membuktikan penolakan oleh server. Output: `security/evidence/tls-actual.txt`. |
+| Port terbuka dari perangkat lain di Wi-Fi: 3000 dan 5432 | **BELUM DIUKUR**; audit kode tidak menemukan aturan firewall/deployment yang dapat membuktikan batas jaringan. | **LULUS dari klien Wi-Fi**: Android Nmap 7.993 melaporkan 80/443 `open`, 3000/5432 `filtered` pada IP aktif `10.85.83.71`. Output aktual: `security/evidence/nmap-phone-final.txt`. Scan Docker bridge lokal sebelumnya melihat PostgreSQL 5432 `open`; listener host masih ada, sehingga akses lokal/bridge menjadi risiko residual dan tidak diklaim tertutup. |
+| TLS 1.2 dan 1.3 | Belum ada konfigurasi TLS/reverse proxy dalam repository sebelum tugas ini. | Handshake OpenSSL aktual untuk TLS 1.2/1.3 berhasil; Nmap NSE menampilkan TLS 1.3 dengan cipher grade A. Caddy membatasi protokol ke TLS 1.2/1.3. Probe TLS 1.1 dari OpenSSL berhenti di sisi klien (`no protocols available`), jadi bukti penolakan TLS 1.1 berasal dari kebijakan konfigurasi Caddy, bukan handshake negatif yang teramati. Output: `security/evidence/tls-actual.txt` dan `security/evidence/nmap-phone-final.txt`. |
 | Header HTTPS/HSTS | Belum ada edge HTTPS pada konfigurasi repository. | **TERVERIFIKASI**: HTTP 301 ke HTTPS; respons HTTPS memiliki `Strict-Transport-Security`, `X-Content-Type-Options`, dan redirect aplikasi ke `/masuk`. Output: `security/evidence/tls-actual.txt`. |
 
 ### A2. Secrets dan klasifikasi data
@@ -36,7 +36,7 @@ Rahasia lab dihasilkan acak oleh `security/lab/init.mjs` dan disimpan di `.lab/k
 
 | Ukuran pemulihan | Target | Hasil aktual |
 |---|---:|---|
-| RTO | ≤ 5 menit dari alert pertama sampai DB pulih dan terverifikasi | Alert pertama `2026-12-19T17:30:31.333Z`; restore selesai `2026-12-19T17:37:39.731Z`: **7 menit 8,398 detik, target end-to-end tidak tercapai**. Proses restore DB sendiri terukur 3,031 ms. |
+| RTO | ≤ 5 menit dari alert pertama sampai DB pulih dan terverifikasi | Uji awal: `2026-12-19T17:30:31.333Z`–`17:37:39.731Z`, **7 menit 8,398 detik (target terlewat)**. Uji ulang berbantuan skrip: alert `20:02:56.686Z`, restore terverifikasi `20:03:02.242Z`, **5,556 detik (target tercapai)**. Bukti uji ulang: `security/evidence/rto-simulasi-ulang-2026-12-19T20-03-02.586Z.txt`. Hasil otomatisasi lab ini tidak menggantikan pengukuran respons manual saat insiden nyata. |
 | RPO | ≤ 24 jam | Simulasi tidak melakukan mutasi stok; snapshot dibuat `2026-12-19T17:37:35.847Z` dan target berisi 3 produk serta 4 riwayat. Target operasional berkala **belum terbukti** karena belum ada jadwal backup. |
 | Integritas restore | 7 tabel, ≥3 produk dan ≥4 riwayat sintetis | **BERHASIL**; terverifikasi 7 tabel, 3 produk, dan 4 riwayat di `restore_test_1797701856697`. |
 
@@ -46,10 +46,10 @@ Skala: kemungkinan (K) × dampak (D), masing-masing 1–3. Nilai **sebelum** mer
 
 | Prioritas/risiko | Sebelum K×D | Kontrol sesudah | Sesudah K×D | Bukti / status |
 |---|---:|---|---:|---|
-| P1 — Port aplikasi/DB terpapar jaringan | 3×3=9 | Compose tidak memublikasikan 3000/5432; DB lab hanya pada jaringan internal; firewall host membatasi akses Wi-Fi; edge hanya 80/443. Host Windows masih memiliki PostgreSQL pada `0.0.0.0:5432`, sehingga akses lokal/bridge tetap perlu dibatasi. | 2×3=6* | Scan Android pada Wi-Fi: 80/443 `open`, 3000/5432 `filtered`, `nmap-phone-sesudah.txt`. Scan Docker bridge lokal melihat 5432 `open`, `nmap-container-sesudah.txt`; residual lokal tercatat. |
+| P1 — Port aplikasi/DB terpapar jaringan | 3×3=9 | Compose tidak memublikasikan 3000/5432; DB lab hanya pada jaringan internal; firewall host membatasi akses Wi-Fi; edge hanya 80/443. Host Windows masih memiliki PostgreSQL pada `0.0.0.0:5432`, sehingga akses lokal/bridge tetap perlu dibatasi. | 2×3=6* | Scan Android pada Wi-Fi aktif: 80/443 `open`, 3000/5432 `filtered`, `nmap-phone-final.txt`. Scan Docker bridge lokal melihat 5432 `open`, `nmap-container-sesudah.txt`; residual lokal tercatat. |
 | P2 — Trafik aplikasi tanpa TLS/protokol lama | 3×2=6 | HTTPS di Caddy, HTTP redirect, TLS minimum 1.2, HSTS. | 1×2=2* | TLS 1.2/1.3 sukses dan redirect/HSTS terverifikasi. TLS 1.1 dibatasi konfigurasi Caddy; probe negatif tidak konklusif karena klien OpenSSL tidak mendukung protokol itu. |
 | P3 — Rahasia masuk repository/riwayat | 2×3=6 | Rahasia lab di file ignored; pemeriksaan riwayat penuh diperlukan. | 1×3=3* | Gitleaks: **no leaks found**, 30 commit/4,45 MB setelah fetch refs yang tersedia. |
-| P4 — Data hilang/tidak dapat dipulihkan | 3×3=9 | Backup terenkripsi dan restore terukur ke DB disposable. Tidak ada jadwal/off-site otomatis. | 2×3=6* | Restore berhasil: 7 tabel, 3 produk, 4 riwayat; 3,031 ms. RTO end-to-end terlewat; jadwal RPO masih residual. |
+| P4 — Data hilang/tidak dapat dipulihkan | 3×3=9 | Backup terenkripsi dan restore terukur ke DB disposable. Tidak ada jadwal/off-site otomatis. | 2×3=6* | Restore berhasil: 7 tabel, 3 produk, 4 riwayat. RTO uji awal terlewat, uji ulang otomatis 5,556 detik; respons manual dan jadwal RPO masih residual. |
 | P5 — Insiden tidak terlihat/tidak bisa ditriase | 3×2=6 | Log JSON terpusat, aturan tiga deteksi, metadata aman, playbook/timeline. | 1×2=2* | Tiga trigger terpusat terbukti; triase/recovery masih berjalan. |
 
 `*` Skor sesudah adalah estimasi desain, bukan hasil pengukuran. Setelah semua uji, revisi sesuai output nyata; risiko residual terbesar adalah tidak adanya backup otomatis off-site, monitoring berkelanjutan, dan CA TLS publik.
