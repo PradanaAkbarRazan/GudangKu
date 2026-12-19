@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import KartuCuaca from "@/components/KartuCuaca";
 import { daftarKatalogPublik } from "@/lib/layanan/katalog";
 
 export const metadata: Metadata = { title: "Katalog Publik" };
 
-export default async function KatalogPage() {
+async function KatalogIsi() {
+  // The product database is supplied at runtime by the isolated deployment.
+  await connection();
   const { produk, diambilPada } = await daftarKatalogPublik();
   const pukul = new Date(diambilPada).toLocaleTimeString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -47,5 +50,13 @@ export default async function KatalogPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function KatalogPage() {
+  return (
+    <Suspense fallback={<p role="status" className="rounded-xl border bg-white p-4 text-sm text-slate-600">Memuat katalog...</p>}>
+      <KatalogIsi />
+    </Suspense>
   );
 }

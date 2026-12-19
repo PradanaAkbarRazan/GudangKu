@@ -1,6 +1,8 @@
 import { ambilCuaca } from "@/lib/eksternal/cuaca";
+import { connection } from "next/server";
 
 export default async function KartuCuaca() {
+  await connection();
   const cuaca = await ambilCuaca();
 
   if (!cuaca) {

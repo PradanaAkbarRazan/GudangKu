@@ -1,0 +1,10 @@
+Mulai UTC: 2026-12-19T17:37:35.847Z
+Selesai UTC: 2026-12-19T17:37:39.731Z
+Target sumber: produk_test (Compose lab)
+Target pemulihan: restore_test_1797701856697
+Dump terenkripsi (bytes): 14282
+Tabel publik terverifikasi: 7
+Produk sintetis terverifikasi: 3
+Riwayat sintetis terverifikasi: 4
+Durasi pemulihan terukur: 3031 ms
+Hasil: BERHASIL

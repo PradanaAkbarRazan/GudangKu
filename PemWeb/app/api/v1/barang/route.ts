@@ -15,6 +15,7 @@ import {
 } from "@/lib/skema";
 import { ambilSesi } from "@/lib/dal";
 import { boleh } from "@/lib/otorisasi";
+import { catatKejadian } from "@/lib/log-keamanan";
 
 // GET /api/v1/barang
 // Mengambil daftar produk dengan pagination dan filter kategori.
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
     );
 
     if (!hasilKueri.success) {
+      catatKejadian("input_ditolak", { rute: "/api/v1/barang", alasan: "kueri_tidak_valid" });
       return problem(400, "Bad Request", {
         detail: "Parameter kueri tidak valid.",
         errors: z.flattenError(hasilKueri.error).fieldErrors,
@@ -74,18 +76,26 @@ export async function GET(request: Request) {
 // Menambahkan produk baru dengan kodeRute otomatis.
 export async function POST(request: Request) {
   const pengguna = await ambilSesi();
-  if (!pengguna) return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
-  if (!boleh(pengguna, "produk:buat")) return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
+  if (!pengguna) {
+    catatKejadian("akses_ditolak", { rute: "/api/v1/barang", status: 401 });
+    return problem(401, "Unauthorized", { detail: "Silakan masuk terlebih dahulu." });
+  }
+  if (!boleh(pengguna, "produk:buat")) {
+    catatKejadian("akses_ditolak", { rute: "/api/v1/barang", status: 403 });
+    return problem(403, "Forbidden", { detail: "Peran Anda tidak memiliki izin ini." });
+  }
 
   const body = await bacaJson(request);
 
   if (!body.ok) {
+    catatKejadian("input_ditolak", { rute: "/api/v1/barang", alasan: "json_tidak_valid" });
     return body.res;
   }
 
   const hasil = skemaProdukBaru.safeParse(body.data);
 
   if (!hasil.success) {
+    catatKejadian("input_ditolak", { rute: "/api/v1/barang", alasan: "skema_tidak_valid" });
     return galatValidasi(hasil.error);
   }
 

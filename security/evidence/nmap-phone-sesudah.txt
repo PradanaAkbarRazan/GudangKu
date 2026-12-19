@@ -1,0 +1,15 @@
+Android NetworkMapper / Nmap 7.993, Wi-Fi yang sama dengan host lab
+Target: 192.168.90.10
+Perintah: -Pn -sT -p 80,443,3000,5432 192.168.90.10
+
+Starting Nmap 7.993 ( https://nmap.org ) at 2026-12-20 02:33 +0700
+Nmap scan report for 192.168.90.10
+Host is up (0.0062s latency).
+
+PORT     STATE    SERVICE
+80/tcp   open     http
+443/tcp  open     https
+3000/tcp filtered ppp
+5432/tcp filtered postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 2.94 seconds

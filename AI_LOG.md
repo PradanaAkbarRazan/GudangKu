@@ -151,3 +151,10 @@ AI berperan sebagai alat bantu untuk memberikan penjelasan, analisis, contoh imp
 - Melakukan seluruh operasi Git, termasuk commit, push, dan pembuatan Pull Request secara mandiri.
 
 Seluruh saran AI tetap diperiksa kembali agar implementasi akhir sesuai dengan kebutuhan aplikasi, hasil pengujian, dan ketentuan Praktikum Pengembangan Aplikasi Web Modul 7.
+
+## Tugas 3 KKS — Keamanan Jaringan/Data dan Respons Insiden
+
+- **Alat:** OpenAI Codex.
+- **Dibantu pada:** audit proyek GudangKu; desain Compose lab, reverse proxy TLS, event logging terpusat dan aturan alert; skrip simulasi serta backup/restore terenkripsi; dokumentasi klasifikasi data, risiko, playbook, dan evaluasi.
+- **Verifikasi:** hasil nyata harus diperoleh dengan menjalankan lab dan perintah yang tercantum pada `security/lab/README.md` serta `security/tugas-3-kks.md`. Nilai uji yang belum dijalankan ditandai `BELUM DIUKUR`; hasil AI tidak dipakai sebagai bukti eksekusi.
+- **Operasi Git:** seluruh operasi Git, penanda rilis, dan pengumpulan dikerjakan manual oleh pemilik repository.
