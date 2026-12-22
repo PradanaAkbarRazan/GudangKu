@@ -158,3 +158,19 @@ Seluruh saran AI tetap diperiksa kembali agar implementasi akhir sesuai dengan k
 - **Dibantu pada:** audit proyek GudangKu; desain Compose lab, reverse proxy TLS, event logging terpusat dan aturan alert; skrip simulasi serta backup/restore terenkripsi; dokumentasi klasifikasi data, risiko, playbook, dan evaluasi.
 - **Verifikasi:** hasil nyata harus diperoleh dengan menjalankan lab dan perintah yang tercantum pada `security/lab/README.md` serta `security/tugas-3-kks.md`. Nilai uji yang belum dijalankan ditandai `BELUM DIUKUR`; hasil AI tidak dipakai sebagai bukti eksekusi.
 - **Operasi Git:** seluruh operasi Git, penanda rilis, dan pengumpulan dikerjakan manual oleh pemilik repository.
+
+## Tugas 3 Kriptografi — Integrasi kunci publik dan manajemen kunci
+
+- **Alat:** OpenAI Codex.
+- **Tujuan/perintah:** membantu mengaudit implementasi GudangKu, mengintegrasikan tanda tangan Ed25519 pada pencatatan/koreksi riwayat stok, merancang enkripsi penyimpanan private key dan siklus rotasi/pencabutan, serta menulis tes dan dokumen keputusan.
+- **Berkas yang dibantu/diubah:** `PemWeb/lib/kriptografi/`, `PemWeb/app/transaksi/actions.ts`, `PemWeb/app/transaksi/page.tsx`, `PemWeb/components/TransactionsClient.tsx`, schema/migrasi Prisma, skrip pengelolaan kunci, `Kriptografi/README.md`, `Kriptografi/KEPUTUSAN.md`, dan pengujian kriptografi.
+- **Cara memeriksa:** jalankan `npm run test:crypto`, `npx prisma validate`, `npx tsc --noEmit`, `npm run lint`, dan `npm run build` dari `PemWeb/`. Tes kriptografi tidak memerlukan database; migrasi dan alur UI perlu diuji pada database uji sebelum demonstrasi.
+- **Batas penggunaan:** Codex tidak membuat atau membaca kunci rahasia dan tidak menjalankan migrasi ke database. Mahasiswa bertanggung jawab memahami, menguji, dan menjelaskan perubahan sebelum pengumpulan.
+
+## Tugas 3 Kriptografi — penyelesaian integrasi dan bukti uji
+
+- **Alat:** GitHub Copilot menggunakan Copilot SDK di VS Code.
+- **Tujuan/perintah:** melanjutkan audit implementasi Tugas 3, menutup bukti uji minimum, dan memperjelas status riwayat untuk kunci yang sudah dicabut tanpa mengubah arsitektur aplikasi.
+- **Berkas yang dibantu/diubah:** `PemWeb/lib/kriptografi/ed25519.ts`, `PemWeb/app/transaksi/page.tsx`, `PemWeb/components/TransactionsClient.tsx`, `PemWeb/tests/kriptografi.test.ts`, `Kriptografi/README.md`, dan `Kriptografi/KEPUTUSAN.md`.
+- **Cara memeriksa:** jalankan `cd PemWeb; npm run test:crypto`, `npm run lint`, `npx tsc --noEmit`, `npx prisma validate`, dan `npm run build`. Jangan membaca atau menempelkan nilai environment/secret. Verifikasi alur UI dan rotasi hanya pada database uji yang sudah dikonfigurasi.
+- **Hasil aktual:** `npm run test:crypto` 10 lulus/0 gagal; lint, TypeScript, Prisma schema, dan production build lulus. Pengujian database/UI serta pemeriksaan rotasi pada database uji masih memerlukan konfigurasi operator.
