@@ -8,6 +8,7 @@ import TransactionsClient from "@/components/TransactionsClient";
 import { prisma } from "@/lib/prisma";
 import { sesiWajib } from "@/lib/dal";
 import { cakupanProduk } from "@/lib/otorisasi";
+import { statusVerifikasiRiwayat } from "@/lib/kriptografi/ed25519";
 
 export const metadata: Metadata = {
   title: "Transaksi Stok",
@@ -46,6 +47,7 @@ async function KontenTransaksi() {
             kodeRute: true,
           },
         },
+        kunci: { select: { kunciPublik: true, status: true } },
       },
     }),
   ]);
@@ -68,6 +70,14 @@ async function KontenTransaksi() {
     jumlah: item.jumlah,
     catatan: item.catatan ?? "",
     dibuatPada: item.dibuatPada.toISOString(),
+    statusTandaTangan: statusVerifikasiRiwayat({
+      id: item.id,
+      produkId: item.produkId,
+      jenis: item.jenis,
+      jumlah: item.jumlah,
+      catatan: item.catatan,
+      dibuatPada: item.dibuatPada.toISOString(),
+    }, item.tandaTangan, item.kunci?.kunciPublik ?? null, item.kunci?.status ?? null),
   }));
 
   return (

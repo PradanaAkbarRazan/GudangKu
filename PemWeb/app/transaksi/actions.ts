@@ -3,11 +3,13 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
+import { randomUUID } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { ambilSesi } from "@/lib/dal";
 import { boleh, cakupanProduk } from "@/lib/otorisasi";
 import type { StatusForm } from "@/lib/status-form";
+import { tandaTanganiRiwayat } from "@/lib/kriptografi/pengelolaan-kunci";
 
 const skemaRiwayat = z.object({
   produkId: z.string().min(1, "Pilih barang terlebih dahulu."),
@@ -148,12 +150,26 @@ export async function simpanRiwayatStok(
         data: { stok: stokBaru },
       });
 
+      const id = randomUUID();
+      const dibuatPada = new Date();
+      const catatan = data.catatan || null;
+      const tandaTangan = await tandaTanganiRiwayat({
+        id,
+        produkId: data.produkId,
+        jenis: data.jenis,
+        jumlah: data.jumlah,
+        catatan,
+        dibuatPada: dibuatPada.toISOString(),
+      });
       await tx.riwayatStok.create({
         data: {
+          id,
           produkId: data.produkId,
           jenis: data.jenis,
           jumlah: data.jumlah,
-          catatan: data.catatan || null,
+          catatan,
+          dibuatPada,
+          ...tandaTangan,
         },
       });
     });
@@ -262,6 +278,14 @@ export async function ubahRiwayatStok(
           jenis: data.jenis,
           jumlah: data.jumlah,
           catatan: data.catatan || null,
+          ...(await tandaTanganiRiwayat({
+            id,
+            produkId: data.produkId,
+            jenis: data.jenis,
+            jumlah: data.jumlah,
+            catatan: data.catatan || null,
+            dibuatPada: riwayatLama.dibuatPada.toISOString(),
+          })),
         },
       });
     });

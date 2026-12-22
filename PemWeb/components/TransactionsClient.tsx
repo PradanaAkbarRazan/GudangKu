@@ -26,6 +26,11 @@ type Riwayat = {
   jumlah: number;
   catatan: string;
   dibuatPada: string;
+  statusTandaTangan:
+    | "TERVERIFIKASI"
+    | "TERVERIFIKASI_DICABUT"
+    | "TIDAK_VALID"
+    | "TIDAK_DITANDATANGANI";
 };
 
 type Props = {
@@ -86,6 +91,15 @@ function BarisRiwayat({
 
         <td className="px-4 py-3">
           {item.catatan || "-"}
+          <p className={`mt-1 text-xs ${item.statusTandaTangan === "TERVERIFIKASI" || item.statusTandaTangan === "TERVERIFIKASI_DICABUT" ? "text-emerald-700" : "text-red-700"}`}>
+            {item.statusTandaTangan === "TERVERIFIKASI"
+              ? "Tanda tangan Ed25519 valid"
+              : item.statusTandaTangan === "TERVERIFIKASI_DICABUT"
+                ? "Tanda tangan valid; kunci sudah dicabut"
+                : item.statusTandaTangan === "TIDAK_VALID"
+                  ? "Peringatan: tanda tangan tidak valid"
+                  : "Belum ditandatangani"}
+          </p>
         </td>
 
         <td className="whitespace-nowrap px-4 py-3">

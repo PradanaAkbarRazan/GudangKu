@@ -12,6 +12,11 @@ enum JenisPergerakan {
   KELUAR
 }
 
+enum StatusKunciTandaTangan {
+  AKTIF
+  DICABUT
+}
+
 model Produk {
   id             String   @id @default(cuid())
   kodeRute       String   @unique
@@ -38,8 +43,23 @@ model RiwayatStok {
   jumlah     Int
   catatan    String?
   dibuatPada DateTime        @default(now())
+  tandaTangan String?         @db.Text
+  kunciId     String?
 
   produk Produk @relation(fields: [produkId], references: [id], onDelete: Restrict)
+  kunci  KunciTandaTangan? @relation(fields: [kunciId], references: [id], onDelete: Restrict)
+}
+
+model KunciTandaTangan {
+  id                  String                 @id
+  kunciPublik         String                 @db.Text
+  kunciPrivatTerenkripsi String              @db.Text
+  nonce               String
+  tagAutentikasi      String
+  status              StatusKunciTandaTangan @default(AKTIF)
+  dibuatPada          DateTime               @default(now())
+  dicabutPada         DateTime?
+  riwayat             RiwayatStok[]
 }
 
 model User {

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "rootDir": "..",
+    "outDir": "../node_modules/.cache/gudangku-tests"
+  },
+  "include": ["kriptografi.test.ts", "../lib/kriptografi/ed25519.ts", "../lib/kriptografi/enkripsi-kunci.ts"]
+}

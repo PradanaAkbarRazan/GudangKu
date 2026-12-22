@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:crypto": "tsc -p tests/tsconfig.json && node node_modules/.cache/gudangku-tests/tests/kriptografi.test.js",
+    "kunci:rotasi": "node scripts/kelola-kunci-tanda-tangan.mjs rotasi",
+    "kunci:cabut": "node scripts/kelola-kunci-tanda-tangan.mjs cabut"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
