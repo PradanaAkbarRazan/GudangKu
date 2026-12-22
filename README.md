@@ -10,6 +10,7 @@ GudangKu adalah aplikasi inventori untuk toko kecil dan UMKM. Aplikasi ini mener
 - Dua peran: `PENGGUNA` mengelola barang miliknya; `ADMIN` dapat mengelola seluruh barang dan melihat daftar pengguna.
 - Katalog menampilkan konteks suhu dari Open-Meteo untuk pertimbangan penyimpanan dan pengiriman. Data cuaca hanya informasi, tidak mengubah stok otomatis.
 - REST API v1 dengan validasi Zod dan respons kesalahan Problem Details (RFC 9457).
+- Transaksi stok ditandatangani Ed25519 dan diverifikasi pada riwayat untuk mendeteksi perubahan data.
 
 ## Arsitektur dan teknologi
 
@@ -17,6 +18,7 @@ GudangKu adalah aplikasi inventori untuk toko kecil dan UMKM. Aplikasi ini mener
 - `docs/api/openapi.yaml`: kontrak REST API.
 - `docs/keamanan.md`: matriks akses, risiko OWASP Top 10:2025, bukti kontrol, keterbatasan, dan risiko residual.
 - `security/tugas-3-kks.md`: kontrol jaringan/data, prosedur bukti restore, deteksi, dan respons insiden KKS.
+- `Kriptografi/README.md` dan `Kriptografi/KEPUTUSAN.md`: integrasi tanda tangan Ed25519, alur/peran kunci, pengelolaan kunci, pengujian, dan perbandingan alternatif.
 - `tests/`, `PemWeb/**/*.test.ts`, dan `e2e/`: Vitest untuk unit/integrasi dan Playwright untuk alur browser.
 - `Kriptografi/` dan `security/`: artefak proyek mata kuliah terkait di repository yang sama.
 
@@ -95,4 +97,5 @@ Pengujian Vitest meliputi respons sukses dan error pada koleksi barang, pembuata
 
 - [Dokumen Teknis Modul 9](docs/praktikum/modul-09.md), [Modul 10](docs/praktikum/modul-10.md), [Modul 11](docs/praktikum/modul-11.md), dan [Modul 12](docs/praktikum/modul-12.md).
 - [Dokumentasi keamanan](docs/keamanan.md) menjelaskan kontrol yang diterapkan, hasil pengujian, batasan, dan risiko residual.
+- Implementasi Tugas 3 Kriptografi ada di `PemWeb/lib/kriptografi/` dan terintegrasi pada alur `/transaksi`. Untuk migrasi dan siklus kunci, ikuti [panduan Kriptografi](Kriptografi/README.md); tes mandirinya dijalankan dengan `cd PemWeb; npm run test:crypto`.
 - Versi tugas ini adalah **v0.3**. Tag rilis dan publikasi repository dilakukan manual oleh pemilik repository setelah pemeriksaan akhir.
